@@ -20,7 +20,7 @@ from enum import Enum
 from typing import Any
 
 try:
-    from pydantic import BaseModel, Field, field_validator
+    from pydantic import BaseModel, Field, field_validator, model_validator
 except ImportError:
     raise ImportError(
         "pydantic is required for story_audit. "
@@ -43,9 +43,9 @@ SCHEMA_VERSION = "1.1.0"  # Added extended risk schema support
 
 # Valid ID prefixes and their descriptions
 ID_PREFIXES = {
+    "EP": "Epic",
     "FT": "Feature",
     "US": "User Story",
-    "EP": "Epic",
     "RISK": "Risk",  # Format: RISK-CLUSTER-NNN (e.g., RISK-IAM-001)
     "RC": "Risk Cluster",  # Format: RC-XXX (e.g., RC-IAM)
     "DC": "Design Control",
@@ -112,24 +112,12 @@ class StoryQuality(str, Enum):
     UNKNOWN = "unknown"
 
 
-class Priority(str, Enum):
-    """Priority levels for features and stories."""
+class RequirementOrigin(str, Enum):
+    """Where a user story or requirement came from."""
 
-    CRITICAL = "critical"
-    HIGH = "high"
-    MEDIUM = "medium"
-    LOW = "low"
-
-
-class Status(str, Enum):
-    """Implementation status."""
-
-    PROPOSED = "proposed"
-    IN_PROGRESS = "in_progress"
-    PARTIAL = "partial"
-    IMPLEMENTED = "implemented"
-    COMPLETE = "complete"
-    UNKNOWN = "unknown"
+    USER_NEED = "user-need"
+    RISK_DERIVED = "risk-derived"
+    REGULATORY = "regulatory"
 
 
 # =============================================================================
@@ -143,20 +131,20 @@ class RiskControl(BaseModel):
     Format: Inline control with ac_refs linking to acceptance criteria.
     Example:
         - control: "OIDC restricted to repo:scope-impact/halla-health-infra"
-          ac_refs: [US-MGMT-003:AC-002]
+          ac_refs: [US-MGMT-003:#2]
     """
 
     control: str = Field(..., description="Control description")
     ac_refs: list[str] = Field(
         default_factory=list,
-        description="Acceptance criteria references (US-XXX:AC-XXX)",
+        description="Acceptance criteria references (US-XXX:#N)",
     )
 
     model_config = {"extra": "allow"}
 
     @property
     def story_refs(self) -> list[str]:
-        """Extract user story IDs from ac_refs (US-XXX:AC-XXX -> US-XXX)."""
+        """Extract user story IDs from ac_refs (US-XXX:#N -> US-XXX)."""
         refs = []
         for ac_ref in self.ac_refs:
             if ":" in ac_ref:
@@ -355,8 +343,17 @@ class UserStory(BaseModel):
         default_factory=list, description="List of acceptance criteria"
     )
     priority: str = Field(default="medium", description="Story priority")
+    status: str = Field(default="unknown", description="Story status")
     story_quality: str = Field(default="unknown", description="Quality classification")
-    status: str | None = Field(default=None, description="Implementation status")
+    origin: RequirementOrigin | None = Field(
+        default=None,
+        description="Requirement origin: user-need|risk-derived|regulatory",
+    )
+    origin_ref: str | None = Field(
+        default=None,
+        description="Mandatory backlink for origin: UN-*, HAZ-/RISK-*, or GSPR-*",
+    )
+    safety_class: str | None = Field(default=None, description="Safety class A|B|C when applicable")
     note: str | None = Field(default=None, description="Additional notes")
 
     model_config = {"extra": "allow"}
@@ -365,6 +362,26 @@ class UserStory(BaseModel):
     def full_story(self) -> str:
         """Generate full user story text."""
         return f"As a {self.as_a}, I want {self.i_want} so that {self.so_that}"
+
+    @model_validator(mode="after")
+    def validate_origin_ref(self) -> "UserStory":
+        """When origin is supplied, require a matching source backlink."""
+        if self.origin is None and self.origin_ref is None:
+            return self
+        if self.origin is None:
+            raise ValueError("origin_ref requires origin")
+        if not self.origin_ref:
+            raise ValueError("origin requires origin_ref")
+
+        expected_prefixes = {
+            RequirementOrigin.USER_NEED: ("UN-",),
+            RequirementOrigin.RISK_DERIVED: ("HAZ-", "RISK-"),
+            RequirementOrigin.REGULATORY: ("GSPR-",),
+        }[self.origin]
+        if not self.origin_ref.startswith(expected_prefixes):
+            allowed = " or ".join(expected_prefixes)
+            raise ValueError(f"{self.origin.value} origin_ref must start with {allowed}")
+        return self
 
     def get_extra_fields(self) -> dict[str, Any]:
         """Return any extra fields not in the schema."""
@@ -470,9 +487,6 @@ class Feature(BaseModel):
         return summary
 
 
-# =============================================================================
-# INDEX FILE MODELS
-# =============================================================================
 
 
 class Project(BaseModel):
@@ -539,7 +553,6 @@ class RequirementsIndex(BaseModel):
             return {k: Phase(**p) if isinstance(p, dict) else p for k, p in v.items()}
         return v
 
-
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
@@ -548,7 +561,6 @@ class RequirementsIndex(BaseModel):
 def get_all_field_names(model: type[BaseModel]) -> set[str]:
     """Get all field names from a Pydantic model."""
     return set(model.model_fields.keys())
-
 
 def model_to_flat_dict(instance: BaseModel, prefix: str = "") -> dict[str, Any]:
     """Flatten a Pydantic model to a dict suitable for database insertion."""

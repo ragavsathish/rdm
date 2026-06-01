@@ -46,6 +46,34 @@ class TestUserStoryModel:
         assert "custom_field" in extra
         assert extra["custom_field"] == "custom_value"
 
+    def test_origin_requires_matching_backlink_when_supplied(self) -> None:
+        """origin and origin_ref enforce the controlled requirement source rule."""
+        pytest = __import__("pytest")
+        from pydantic import ValidationError
+
+        from rdm.story_audit.schema import UserStory
+
+        story = UserStory(
+            id="US-001",
+            as_a="user",
+            i_want="risk controls",
+            so_that="harm is reduced",
+            origin="risk-derived",
+            origin_ref="HAZ-001",
+        )
+        assert story.origin == "risk-derived"
+        assert story.origin_ref == "HAZ-001"
+
+        with pytest.raises(ValidationError):
+            UserStory(
+                id="US-002",
+                as_a="user",
+                i_want="regulatory controls",
+                so_that="the product is compliant",
+                origin="regulatory",
+                origin_ref="UN-001",
+            )
+
 
 class TestFeatureModel:
     """Tests for Feature computed properties."""
@@ -90,8 +118,8 @@ class TestRiskModels:
             mitigation=RiskMitigation(
                 status="mitigated",
                 controls=[
-                    RiskControl(control="Control 1", ac_refs=["US-001:AC-001", "US-002:AC-001"]),
-                    RiskControl(control="Control 2", ac_refs=["US-003:AC-001"]),
+                    RiskControl(control="Control 1", ac_refs=["US-001:#1", "US-002:#1"]),
+                    RiskControl(control="Control 2", ac_refs=["US-003:#1"]),
                 ],
                 residual_risk="low",
             ),
@@ -103,12 +131,12 @@ class TestRiskModels:
         assert "US-003" in story_refs
 
     def test_risk_control_extracts_story_refs_from_ac_refs(self) -> None:
-        """RiskControl.story_refs extracts US-XXX from US-XXX:AC-XXX format."""
+        """RiskControl.story_refs extracts US-XXX from US-XXX:#N format."""
         from rdm.story_audit.schema import RiskControl
 
         control = RiskControl(
             control="OIDC restricted to repo",
-            ac_refs=["US-MGMT-003:AC-002", "US-MGMT-003:AC-003"],
+            ac_refs=["US-MGMT-003:#2", "US-MGMT-003:#3"],
         )
         assert control.story_refs == ["US-MGMT-003"]
 
@@ -377,6 +405,28 @@ definition_of_done:
 
         assert result.valid is False
         assert len(result.errors) > 0
+
+    def test_require_origin_fails_missing_origin(self) -> None:
+        """validate_feature can enforce controlled requirement origin fields."""
+        from rdm.story_audit.validate import validate_feature
+
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            f.write("""
+id: FT-001
+title: Test Feature
+user_stories:
+  - id: US-001
+    as_a: user
+    i_want: traceable requirements
+    so_that: audits have source context
+    acceptance_criteria: [Criterion 1]
+definition_of_done: [Done item 1]
+""")
+            f.flush()
+            result = validate_feature(Path(f.name), require_origin=True)
+
+        assert result.valid is False
+        assert "Missing origin" in result.errors[0]
 
 
 # =============================================================================

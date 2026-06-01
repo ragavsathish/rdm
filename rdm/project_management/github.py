@@ -69,8 +69,9 @@ def _pull_issues(github_repository):
 def _format_development_history(config, issues, pull_requests):
     change_requests = [build_change_request(i) for i in issues if _is_change_request(i)]
     changes = [build_change(config, pr) for pr in pull_requests if _is_change(pr)]
+    pm_issues = [build_pm_issue(config, i) for i in issues if _is_pm_issue(i)]
     attach_changes(changes, change_requests)
-    return {'changes': changes, 'change_requests': change_requests}
+    return {'changes': changes, 'change_requests': change_requests, 'pm_issues': pm_issues}
 
 
 def _is_change(pull_request):
@@ -85,6 +86,25 @@ def _is_problem_report(labels):
 
 def _is_obsolete(labels):
     return 'obsolete' in [label.name for label in labels]
+
+
+def _label_names(labels):
+    return [label.name for label in labels]
+
+
+def pm_issue_type(labels):
+    label_names = set(_label_names(labels))
+    if 'type:user-requirement' in label_names:
+        return 'user-requirement'
+    if 'type:feature' in label_names:
+        return 'feature'
+    return None
+
+
+def _is_pm_issue(issue):
+    pull_request_issue = issue.pull_request is not None
+    obsolete = _is_obsolete(issue.labels)
+    return not pull_request_issue and not obsolete and pm_issue_type(issue.labels) is not None
 
 
 def _is_change_request(issue):
@@ -120,6 +140,53 @@ def build_change_request(issue):
         ('content', remove_carriage_return(issue.body) if issue.body is not None else ''),
         ('change_ids', []),
         ('is_problem_report', _is_problem_report(issue.labels)),
+        ('url', issue.html_url),
+        ('release_id', issue.milestone and issue.milestone.title),
+    ])
+
+
+def extract_satisfies_issue_numbers(body):
+    if not body:
+        return []
+
+    issue_numbers = []
+    in_satisfies_section = False
+    for line in remove_carriage_return(body).split('\n'):
+        is_heading = re.match(r'^#{1,6}\s+', line.lstrip()) is not None
+        has_satisfies = re.search(r'\bsatisfies\b', line, re.IGNORECASE)
+        starts_satisfies = re.match(r'^\s*(also\s+)?satisfies\b', line, re.IGNORECASE) is not None
+        if is_heading:
+            in_satisfies_section = bool(has_satisfies)
+        elif starts_satisfies:
+            in_satisfies_section = True
+
+        if not starts_satisfies and not in_satisfies_section:
+            continue
+        for number in re.findall(r'(?:#|/issues/)(\d+)\b', line):
+            if number not in issue_numbers:
+                issue_numbers.append(number)
+    return issue_numbers
+
+
+def _project_issue_id(config, issue_number):
+    prefix = config.get('pm_issue_prefix') or config.get('issue_id_prefix')
+    if not prefix:
+        return None
+    return '{}-{}'.format(prefix, issue_number)
+
+
+def build_pm_issue(config, issue):
+    issue_id = str(issue.number)
+    return OrderedDict([
+        ('id', issue_id),
+        ('issue_ref', '#{}'.format(issue_id)),
+        ('project_issue_id', _project_issue_id(config, issue_id)),
+        ('pm_type', pm_issue_type(issue.labels)),
+        ('title', issue.title),
+        ('content', remove_carriage_return(issue.body) if issue.body is not None else ''),
+        ('satisfies', extract_satisfies_issue_numbers(issue.body)),
+        ('labels', _label_names(issue.labels)),
+        ('state', issue.state),
         ('url', issue.html_url),
         ('release_id', issue.milestone and issue.milestone.title),
     ])

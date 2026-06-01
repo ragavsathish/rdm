@@ -17,4 +17,6 @@ def pull_from_project_manager(config_path):
     development_history = pm_backend.pull()
     print_info('Found {} change(s)'.format(len(development_history['changes'])))
     print_info('Found {} change_requests(s)'.format(len(development_history['change_requests'])))
+    if 'pm_issues' in development_history:
+        print_info('Found {} pm issue(s)'.format(len(development_history['pm_issues'])))
     write_yaml(development_history, sys.stdout)

@@ -1,0 +1,51 @@
+name: Feature
+description: Capture a business-facing capability that satisfies user requirements.
+title: "[Feature] "
+labels:
+  - type:feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Features are business-facing. Repo refinement will decide implementation
+        slices, bounded contexts, Backlog.md parent tasks, ACs, and RDM/DHF records.
+  - type: textarea
+    id: capability
+    attributes:
+      label: Capability
+      description: Describe the capability without implementation details.
+      placeholder: Provide cooling intervention recommendations for selected locations and dates.
+    validations:
+      required: true
+  - type: textarea
+    id: satisfies
+    attributes:
+      label: Satisfies
+      description: Reference user requirement issue IDs. RDM parses lines containing "Satisfies" and issue refs.
+      placeholder: "Satisfies: #124"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is included at the product level?
+      placeholder: Users can request, inspect, and export a recommendation.
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals
+      description: What should not be assumed as part of this feature?
+      placeholder: Does not decide implementation architecture or model provider.
+    validations:
+      required: false
+  - type: textarea
+    id: refinement_notes
+    attributes:
+      label: Refinement notes
+      description: Business questions or constraints for repo refinement.
+      placeholder: Open questions, stakeholder constraints, risk/privacy notes, or links.
+    validations:
+      required: false

@@ -220,6 +220,9 @@ def extract_data(
                 "priority": story.priority,
                 "story_quality": story.story_quality,
                 "status": story.status,
+                "origin": story.origin.value if story.origin else None,
+                "origin_ref": story.origin_ref,
+                "safety_class": story.safety_class,
                 "acceptance_criteria_count": len(story.acceptance_criteria),
                 "note": story.note,
             }
@@ -537,18 +540,22 @@ def _create_and_populate_tables(conn: object, data: dict[str, list[dict]]) -> No
             priority VARCHAR,
             story_quality VARCHAR,
             status VARCHAR,
+            origin VARCHAR,
+            origin_ref VARCHAR,
+            safety_class VARCHAR,
             acceptance_criteria_count INTEGER,
             note VARCHAR
         )
     """)
     for s in data["user_stories"]:
         conn.execute(
-            "INSERT INTO user_stories VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO user_stories VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 s["story_id"], s["repo_name"], s["global_id"], s["feature_id"],
                 s["feature_title"], s["epic_id"], s["phase_id"], s["role"],
                 s["goal"], s["benefit"], s["full_story"], s["priority"],
-                s["story_quality"], s["status"], s["acceptance_criteria_count"],
+                s["story_quality"], s["status"], s.get("origin"),
+                s.get("origin_ref"), s.get("safety_class"), s["acceptance_criteria_count"],
                 s.get("note"),
             ],
         )

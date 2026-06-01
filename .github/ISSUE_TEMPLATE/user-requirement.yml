@@ -1,0 +1,54 @@
+name: User Requirement
+description: Capture a business or user need before feature refinement.
+title: "[User Requirement] "
+labels:
+  - type:user-requirement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        User requirements are business-facing. Do not include implementation slices,
+        bounded contexts, architecture, or Backlog.md task IDs here.
+  - type: textarea
+    id: need
+    attributes:
+      label: User or business need
+      description: Describe the need in the user's language.
+      placeholder: Users need to understand when heat exposure requires an intervention.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What should be true if this need is satisfied?
+      placeholder: Decision makers can identify when and where cooling support should be prioritized.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source evidence or context
+      description: Link research, interviews, policy context, operational constraints, or prior decisions.
+      placeholder: Links, notes, stakeholder quotes, or references.
+    validations:
+      required: false
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Origin
+      description: Select the strongest source of this requirement.
+      options:
+        - user-need
+        - risk-derived
+        - regulatory
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_signal
+    attributes:
+      label: Acceptance signal
+      description: How will the team know this user requirement has been satisfied at a product level?
+      placeholder: Stakeholder review, validation criterion, operational metric, or decision record.
+    validations:
+      required: false

@@ -70,10 +70,6 @@ MIN_SOURCE_FILE_LINES_FOR_ORPHAN_CHECK = 20
 # Matches @allure.story("US-001") or @allure.feature("FT-001")
 ALLURE_PATTERN = re.compile(r'@allure\.(story|feature)\(["\']([^"\']+)["\']\)')
 
-# Matches @trace("US-001")
-TRACE_PATTERN = re.compile(r'@trace\(["\']([^"\']+)["\']')
-
-
 # =============================================================================
 # SCANNING FUNCTIONS
 # =============================================================================
@@ -146,7 +142,7 @@ def scan_tests(repo_path: Path) -> tuple[dict[str, list[StoryReference]], list[s
 
 
 def scan_sources(repo_path: Path) -> tuple[dict[str, list[StoryReference]], list[str]]:
-    """Scan source files for @trace decorators and find orphans."""
+    """Scan source files for story IDs and find orphans."""
     refs: dict[str, list[StoryReference]] = defaultdict(list)
     orphans = []
 
@@ -165,25 +161,11 @@ def scan_sources(repo_path: Path) -> tuple[dict[str, list[StoryReference]], list
             file_refs = find_ids_in_file(py_file, "source")
             content = py_file.read_text(encoding="utf-8", errors="ignore")
 
-            # Also check for @trace decorators
-            for match in TRACE_PATTERN.finditer(content):
-                trace_id = match.group(1)
-                if ID_PATTERN.match(trace_id):
-                    refs[trace_id].append(
-                        StoryReference(
-                            story_id=trace_id,
-                            file_path=str(py_file),
-                            line_number=0,
-                            context="source",
-                            snippet="@trace decorator",
-                        )
-                    )
-
             for ref in file_refs:
                 refs[ref.story_id].append(ref)
 
             # Check if file has any traceability
-            if not file_refs and "@trace" not in content:
+            if not file_refs:
                 # Only flag substantial files
                 if len(content.splitlines()) > MIN_SOURCE_FILE_LINES_FOR_ORPHAN_CHECK:
                     orphans.append(str(py_file))
@@ -286,7 +268,7 @@ def print_report(result: AuditResult, repo_path: Path) -> None:
     print(f"| Total unique IDs | {total_stories} |")
     print(f"| In requirements | {stories_in_reqs} |")
     print(f"| In tests | {stories_with_tests} |")
-    print(f"| In source (@trace) | {stories_with_source} |")
+    print(f"| In source | {stories_with_source} |")
     print(f"| ID conflicts | {len(result.conflicts)} |")
     print(f"| Orphan test files | {len(result.orphan_tests)} |")
     print(f"| Orphan source files | {len(result.orphan_sources)} |")

@@ -57,6 +57,10 @@ def cli(raw_arguments):
         exit_code = audit_for_gaps(args.checklist, args.files, False, args.verbose)
     elif args.command == 'story':
         exit_code = handle_story_command(args)
+    elif args.command == 'commit':
+        exit_code = handle_commit_command(args)
+    elif args.command == 'backlog':
+        exit_code = handle_backlog_command(args)
     return exit_code
 
 
@@ -76,6 +80,7 @@ def handle_story_command(args):
                 strict=args.strict,
                 verbose=args.verbose,
                 quiet=args.quiet,
+                require_origin=args.require_origin,
             )
 
         elif args.story_command == 'sync':
@@ -100,6 +105,50 @@ def handle_story_command(args):
         print(f"Error: Missing dependency for story_audit: {e}")
         print("Install with: pip install rdm[story-audit]")
         return 1
+
+
+def handle_commit_command(args):
+    """Handle commit intent subcommands."""
+    from rdm.commit_intent import (
+        commit_intent_command,
+        commit_summary_command,
+        prepare_commit_message,
+        validate_commit_message,
+    )
+
+    repo = Path(args.repo) if args.repo else Path(".")
+    staged = args.staged
+
+    if args.commit_command == 'intent':
+        return commit_intent_command(repo=repo, staged=staged, output_format=args.format)
+    if args.commit_command == 'summary':
+        return commit_summary_command(repo=repo, staged=staged)
+    if args.commit_command == 'prepare-msg':
+        return prepare_commit_message(Path(args.msg_file), repo=repo, staged=staged)
+    if args.commit_command == 'validate-msg':
+        return validate_commit_message(Path(args.msg_file), repo=repo, staged=staged)
+
+    print("Unknown commit subcommand. Use: intent, summary, prepare-msg, or validate-msg")
+    return 1
+
+
+def handle_backlog_command(args):
+    """Handle Backlog.md adapter subcommands."""
+    from rdm.backlog_adapter import backlog_parse_command, backlog_validate_command
+
+    backlog_dir = Path(args.backlog_dir)
+    if args.backlog_command == 'parse':
+        return backlog_parse_command(backlog_dir=backlog_dir, output_format=args.format)
+    if args.backlog_command == 'validate':
+        return backlog_validate_command(
+            backlog_dir=backlog_dir,
+            output_format=args.format,
+            check_refs=args.check_refs,
+            repo_root=Path(args.repo_root),
+        )
+
+    print("Unknown backlog subcommand. Use: parse or validate")
+    return 1
 
 
 def parse_arguments(arguments):
@@ -162,6 +211,11 @@ def parse_arguments(arguments):
     story_validate_parser.add_argument('-s', '--strict', action='store_true', help='Fail on extra fields')
     story_validate_parser.add_argument('-v', '--verbose', action='store_true', help='Show warnings')
     story_validate_parser.add_argument('-q', '--quiet', action='store_true', help='Only show summary')
+    story_validate_parser.add_argument(
+        '--require-origin',
+        action='store_true',
+        help='Fail if any user story is missing origin and origin_ref',
+    )
 
     # rdm story sync
     story_sync_help = 'sync requirements to DuckDB for analytics'
@@ -175,6 +229,78 @@ def parse_arguments(arguments):
     story_check_help = 'check for duplicate story IDs'
     story_check_parser = story_subparsers.add_parser('check-ids', help=story_check_help)
     story_check_parser.add_argument('files', nargs='*', help='Files to check (default: requirements/)')
+
+    # Commit intent commands
+    commit_help = 'commit intent capture and commit-message hook helpers'
+    commit_parser = subparsers.add_parser('commit', help=commit_help)
+    commit_subparsers = commit_parser.add_subparsers(dest='commit_command', metavar='<subcommand>')
+
+    def add_commit_common(command_parser):
+        command_parser.add_argument('--repo', default='.', help='Repository path (default: .)')
+        command_parser.add_argument(
+            '--staged',
+            action='store_true',
+            default=True,
+            help='Inspect staged changes (default; only supported mode)',
+        )
+
+    commit_intent_help = 'emit structured commit intent from staged changes'
+    commit_intent_parser = commit_subparsers.add_parser('intent', help=commit_intent_help)
+    add_commit_common(commit_intent_parser)
+    commit_intent_parser.add_argument(
+        '--format',
+        choices=['text', 'json'],
+        default='text',
+        help='Output format (default: text)',
+    )
+
+    commit_summary_help = 'render commit-message Backlog-RDM summary block'
+    commit_summary_parser = commit_subparsers.add_parser('summary', help=commit_summary_help)
+    add_commit_common(commit_summary_parser)
+
+    prepare_msg_help = 'append or replace Backlog-RDM summary in a commit message file'
+    prepare_msg_parser = commit_subparsers.add_parser('prepare-msg', help=prepare_msg_help)
+    add_commit_common(prepare_msg_parser)
+    prepare_msg_parser.add_argument('--msg-file', required=True, help='Path to commit message file')
+
+    validate_msg_help = 'validate Backlog-RDM summary in a commit message file'
+    validate_msg_parser = commit_subparsers.add_parser('validate-msg', help=validate_msg_help)
+    add_commit_common(validate_msg_parser)
+    validate_msg_parser.add_argument('--msg-file', required=True, help='Path to commit message file')
+
+    # Backlog.md adapter commands
+    backlog_help = 'Backlog.md markdown adapter tools'
+    backlog_parser = subparsers.add_parser('backlog', help=backlog_help)
+    backlog_subparsers = backlog_parser.add_subparsers(dest='backlog_command', metavar='<subcommand>')
+
+    def add_backlog_common(command_parser):
+        command_parser.add_argument(
+            '--backlog-dir',
+            default='backlog',
+            help='Path to Backlog.md directory (default: backlog)',
+        )
+        command_parser.add_argument(
+            '--format',
+            choices=['text', 'json'],
+            default='text',
+            help='Output format (default: text)',
+        )
+
+    backlog_parse_parser = backlog_subparsers.add_parser('parse', help='parse Backlog.md tasks')
+    add_backlog_common(backlog_parse_parser)
+
+    backlog_validate_parser = backlog_subparsers.add_parser('validate', help='validate Backlog.md task graph')
+    add_backlog_common(backlog_validate_parser)
+    backlog_validate_parser.add_argument(
+        '--check-refs',
+        action='store_true',
+        help='Also validate RDM/docs/source references against Backlog.md task and AC IDs',
+    )
+    backlog_validate_parser.add_argument(
+        '--repo-root',
+        default='.',
+        help='Repository root to scan when --check-refs is used (default: .)',
+    )
 
     return parser.parse_args(arguments)
 

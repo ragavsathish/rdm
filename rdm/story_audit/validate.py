@@ -62,12 +62,10 @@ class ValidationSummary:
 # =============================================================================
 
 
-def validate_index(yaml_dir: Path) -> ValidationResult:
-    """Validate the _index.yaml file."""
-    index_path = yaml_dir / "_index.yaml"
+def validate_index(index_path: Path) -> ValidationResult:
+    """Validate requirements/_index.yaml."""
     errors: list[str] = []
     warnings: list[str] = []
-    extra_fields: dict[str, list[str]] = {}
     stats: dict[str, int] = {}
 
     if not index_path.exists():
@@ -82,11 +80,9 @@ def validate_index(yaml_dir: Path) -> ValidationResult:
 
     try:
         with open(index_path) as f:
-            data = yaml.safe_load(f)
+            data = yaml.safe_load(f) or {}
 
         index = RequirementsIndex(**data)
-
-        # Collect stats
         stats["phases"] = len(index.phases)
         stats["epics"] = len(index.epics)
         stats["feature_refs"] = len(index.features)
@@ -120,12 +116,18 @@ def validate_index(yaml_dir: Path) -> ValidationResult:
         valid=len(errors) == 0,
         errors=errors,
         warnings=warnings,
-        extra_fields=extra_fields,
+        extra_fields={},
         stats=stats,
     )
 
 
-def validate_feature(feature_path: Path, strict: bool = False) -> ValidationResult:
+
+
+def validate_feature(
+    feature_path: Path,
+    strict: bool = False,
+    require_origin: bool = False,
+) -> ValidationResult:
     """Validate a single feature YAML file."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -189,6 +191,14 @@ def validate_feature(feature_path: Path, strict: bool = False) -> ValidationResu
                 warnings.append(f"{story.id}: Missing 'so_that' field")
             if not story.acceptance_criteria:
                 warnings.append(f"{story.id}: No acceptance criteria")
+            if story.origin is None:
+                message = f"{story.id}: Missing origin (user-need|risk-derived|regulatory)"
+                if require_origin:
+                    errors.append(message)
+                else:
+                    warnings.append(message)
+            elif not story.origin_ref:
+                errors.append(f"{story.id}: origin requires origin_ref")
 
         # Check for duplicate story IDs within feature
         duplicates = [sid for sid in story_ids if story_ids.count(sid) > 1]
@@ -219,17 +229,22 @@ def validate_feature(feature_path: Path, strict: bool = False) -> ValidationResu
     )
 
 
-def validate_all(yaml_dir: Path, strict: bool = False) -> ValidationSummary:
+def validate_all(
+    yaml_dir: Path,
+    strict: bool = False,
+    require_origin: bool = False,
+) -> ValidationSummary:
     """Validate all YAML files in the requirements directory."""
     results: list[ValidationResult] = []
 
-    # Validate index
-    index_result = validate_index(yaml_dir)
-    results.append(index_result)
+    # Validate index when present. Existing repositories without an index remain valid.
+    index_path = yaml_dir / "_index.yaml"
+    if index_path.exists():
+        results.append(validate_index(index_path))
 
     # Validate all features
     for feature_path in sorted(yaml_dir.glob("features/FT-*.yaml")):
-        result = validate_feature(feature_path, strict=strict)
+        result = validate_feature(feature_path, strict=strict, require_origin=require_origin)
         results.append(result)
 
     # Compute summary
@@ -313,6 +328,7 @@ def story_validate_command(
     strict: bool = False,
     verbose: bool = False,
     quiet: bool = False,
+    require_origin: bool = False,
 ) -> int:
     """Run story validate command."""
     print(f"Schema Version: v{SCHEMA_VERSION}")
@@ -323,7 +339,7 @@ def story_validate_command(
             print(f"Error: File not found: {file_path}")
             return 2
 
-        result = validate_feature(file_path, strict=strict)
+        result = validate_feature(file_path, strict=strict, require_origin=require_origin)
         print_result(result, verbose=verbose)
         return 0 if result.valid else 1
 
@@ -335,7 +351,7 @@ def story_validate_command(
 
     print(f"Validating: {yaml_dir}\n")
 
-    summary = validate_all(yaml_dir, strict=strict)
+    summary = validate_all(yaml_dir, strict=strict, require_origin=require_origin)
 
     if not quiet:
         for result in summary.results:
@@ -381,6 +397,11 @@ def main() -> None:
         action="store_true",
         help="Only show summary, not individual file results",
     )
+    parser.add_argument(
+        "--require-origin",
+        action="store_true",
+        help="Fail if any user story is missing origin and origin_ref",
+    )
     args = parser.parse_args()
 
     sys.exit(
@@ -390,6 +411,7 @@ def main() -> None:
             strict=args.strict,
             verbose=args.verbose,
             quiet=args.quiet,
+            require_origin=args.require_origin,
         )
     )
 

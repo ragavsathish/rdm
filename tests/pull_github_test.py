@@ -3,7 +3,10 @@ import os
 import pytest
 
 from rdm.project_management.github import (
+    build_pm_issue,
+    extract_satisfies_issue_numbers,
     extract_issue_numbers_from_commit_message,
+    pm_issue_type,
     GitHubIssueBackend,
 )
 
@@ -32,6 +35,76 @@ def test_extract_issue_numbers_from_commit_message():
     ''') == ['45', '23', '45', '43']
 
 
+class FakeLabel:
+    def __init__(self, name):
+        self.name = name
+
+
+class FakeIssue:
+    def __init__(
+        self,
+        number=238,
+        title='Cooling recommendation',
+        body='Satisfies #124 and https://github.com/scope-impact/halla/issues/125',
+        labels=None,
+        state='open',
+        url='https://github.com/scope-impact/halla/issues/238',
+        milestone=None,
+    ):
+        self.number = number
+        self.title = title
+        self.body = body
+        self.labels = labels or [FakeLabel('type:feature')]
+        self.state = state
+        self.html_url = url
+        self.milestone = milestone
+        self.pull_request = None
+
+
+def test_pm_issue_type_from_labels():
+    assert pm_issue_type([FakeLabel('type:user-requirement')]) == 'user-requirement'
+    assert pm_issue_type([FakeLabel('type:feature')]) == 'feature'
+    assert pm_issue_type([FakeLabel('bug')]) is None
+
+
+def test_extract_satisfies_issue_numbers():
+    assert extract_satisfies_issue_numbers('''
+        Context line #999
+        Satisfies: #124, #125
+        Also satisfies https://github.com/scope-impact/halla/issues/126
+    ''') == ['124', '125', '126']
+
+
+def test_extract_satisfies_issue_numbers_from_issue_form_section():
+    assert extract_satisfies_issue_numbers('''
+### Capability
+
+Recommend cooling interventions for selected dates. See #999 for discussion.
+
+### Satisfies
+
+#124
+https://github.com/scope-impact/halla/issues/125
+
+### Scope
+
+Do not parse unrelated #777 outside the satisfies section.
+    ''') == ['124', '125']
+
+
+def test_build_pm_issue_preserves_github_issue_identity():
+    issue = FakeIssue()
+
+    record = build_pm_issue({'pm_issue_prefix': 'HH'}, issue)
+
+    assert record['id'] == '238'
+    assert record['issue_ref'] == '#238'
+    assert record['project_issue_id'] == 'HH-238'
+    assert record['pm_type'] == 'feature'
+    assert record['satisfies'] == ['124', '125']
+    assert record['url'] == 'https://github.com/scope-impact/halla/issues/238'
+
+
 def test_intialise_backend(github_token):
     GitHubIssueBackend({'repository': 'python/exceptiongroups'})
 
@@ -41,7 +114,7 @@ def test_pull(github_token):
     backend = GitHubIssueBackend({'repository': 'python/exceptiongroups'})
     pulls = backend.pull()
 
-    assert sorted(pulls.keys()) == ['change_requests', 'changes']
+    assert sorted(pulls.keys()) == ['change_requests', 'changes', 'pm_issues']
     assert len(pulls['change_requests']) == 14
     assert len(pulls['changes']) == 14
     assert pulls['change_requests'][0]['id'] == '3'
