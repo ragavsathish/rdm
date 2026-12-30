@@ -24,3 +24,18 @@
 
 - **`impl/test.sh`**: Runs the acyclic layer-DAG test and all unit + acceptance suites via `bb` (`clojure.test`), emits Allure results into `dhf/allure-results/`, runs `rdm story verify`, `rdm story release-gate`, and `rdm graph validate` (`part11_document_control` + `csv_tool_validation`), and warms the read-only N-Quads graph store at `${RDM_VERIFY_STORE:-/tmp/rdm-verify-graph}`.
 - **`impl/start.sh PORT`**: Launches `org.httpkit.server` via `bb -m rdm.main graph serve` serving `/` (status JSON carrying `rdm`) and `/sparql` (read-only union default graph, 403 on SPARQL Update & `SERVICE`) well within `harness/verify.sh`'s 10-second boot budget.
+
+## 3. CLI, CI-Workflow & Interop Bindings (Cycle 02 → Cycle 03 Refinements)
+
+Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.github/workflows/gates.yml`, and Cycle 02 black-box grading:
+
+- **`rdm adopt [TARGET]` CI workflow (`01-003`, `04-004`)**: Writes `.github/workflows/design-controls.yml` calling RDM's reusable (`workflow_call`) workflow `uses: scope-impact/rdm/.github/workflows/gates.yml@v<version>` (single `v` prefix matching installed RDM version) with `with:` inputs `rdm-ref: v<version>` and `dhf: dhf`. Never references the non-reusable `design-controls.yml`.
+- **`rdm story dmr [DOCS_DIR] -o FILE` (`07-008`)**: Accepts positional `DOCS_DIR` (per `docs/reference/cli.md`) as well as `--dhf DIR` fallback, and **always** reports every skipped uncontrolled Markdown file (e.g., `notes.md` lacking frontmatter) on stderr/stdout — both when controlled documents are indexed (exit `0`) and when none are indexed (exit `1`).
+- **`dhf/config.yml` `spec:` forms (`01-001`, `01-006`, `06-016`, `07-010`)**: Accepts all three documented forms — string path (`spec: ../.pi/plan`), map (`spec: {path: ...}`), and plain Gherkin config (`spec: {features: [...], exclude: [...], id_pattern: ...}`).
+- **Universal `--help` / `-h`**: Top-level `rdm`, `rdm <command>`, `rdm story <subcommand>`, and `rdm graph <subcommand>` all accept `--help` / `-h` and exit `0` with concise usage.
+- **Template, bundle, explorer & renderer hygiene**:
+  - `invert_dependencies`: supports both 1-arg (`items | invert_dependencies`) and 2-arg (`items | invert_dependencies("depends_on")`) forms without throwing unhandled exceptions.
+  - `rdm story evidence-bundle`: copies only executed Allure result JSONs, containers, and attachments referenced by those results (never unreferenced stray files).
+  - `rdm graph explorer-file`: defaults `connection.url` to `http://localhost:7878/sparql` and derives `connection.name` consistently from the project name.
+  - `rdm story evidence-report`: resolves external `typst` strictly via `PATH` (no hardcoded `/opt/homebrew/bin/typst` fallback when absent from `PATH`), reporting missing-renderer cleanly.
+  - `rdm.evidence.runner`: reads requirement tags from `:rdm/tags`, `:rdm/item`, `:tag`, `:tags`, or `:allure/tags` var metadata.
