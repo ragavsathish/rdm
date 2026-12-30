@@ -28,12 +28,12 @@ bindings = data.get("results", {}).get("bindings", [])
 print(int(bindings[0]["n"]["value"]) if bindings else 0)
 ' <<<"$resp" 2>/dev/null || echo 0)"
 
-if (( count < 48 )); then
-  echo "SPARQL graph projected only $count requirements (expected >= 48 for RDM)"
+if (( count < 50 )); then
+  echo "SPARQL graph projected only $count requirements (expected >= 50 for RDM)"
   exit 1
 fi
 
-anchor_query='ASK { ?a a rdm:Requirement ; dcterms:identifier "item-01-001" . ?b a rdm:Requirement ; dcterms:identifier "item-07-010" . }'
+anchor_query='ASK { ?a a rdm:Requirement ; dcterms:identifier "item-01-001" . ?b a rdm:Requirement ; dcterms:identifier "item-05-005" . ?c a rdm:Requirement ; dcterms:identifier "item-05-006" . ?d a rdm:Requirement ; dcterms:identifier "item-07-010" . }'
 ask_resp="$(curl -sfG --data-urlencode "query=$anchor_query" -H "Accept: application/sparql-results+json" "$URL/sparql")" || {
   echo "SPARQL ASK for anchor requirements item-01-001 and item-07-010 failed"
   exit 1

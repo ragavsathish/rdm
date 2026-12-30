@@ -6,12 +6,16 @@ RDM adopts the **11 byte-identical `SHARED` Löyly harness files** (`stamp_item_
 
 ## Single Source of Truth for the Spec
 
-RDM's spec lives in `.pi/spec/<context>/` (7 bounded contexts, **48 stamped `@item-NN-SSS`
+RDM's spec lives in `.pi/spec/<context>/` (7 bounded contexts, **50 stamped `@item-NN-SSS`
 scenarios**, 14 user needs across all 7 contexts, Allium models, Grain event models, and
 `.pi/spec/event-storm.edn`). `docs/plan/01-specification` .. `07-publishing` symlink
 directly to `../../.pi/spec/*` (excluded from MkDocs in `mkdocs.yml`) so **one copy of
 every scenario** serves both RDM's own dogfood gates and Löyly's checklist oracle
 (`harness/oracle/checklist.golden.json`).
+
+### Golden Checklist History
+- **48 items (Cycles 01–05):** Initial Löyly adoption + 5 *Simple Made Easy* de-complections.
+- **50 items (Cycle 06+):** Added `@item-05-005` (declarative checklist tailoring profiles with mandatory rationale and parameter binding) and `@item-05-006` (controlled document structure governance for required frontmatter and code-fence-aware ATX headings) to `05-compliance`; re-recorded `harness/oracle/checklist.golden.json` (`scoreboard-01.golden` unchanged).
 
 ## Layout
 

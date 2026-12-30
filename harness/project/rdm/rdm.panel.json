@@ -1,7 +1,7 @@
 {
   "schema": "loyly.grading-panel-plan.v1",
   "project": "rdm",
-  "feature": "RDM full regulatory design-control suite (Slices 01-07, 48 requirements)",
+  "feature": "RDM full regulatory design-control suite (Slices 01-07, 50 requirements)",
   "checks": [
     {
       "id": "acceptance-all-contexts",
@@ -14,13 +14,13 @@
         "02-001", "02-002", "02-004", "02-003",
         "03-001", "03-004", "03-002", "03-003",
         "04-001", "04-002", "04-003", "04-004",
-        "05-001", "05-002", "05-003", "05-004",
+        "05-001", "05-002", "05-003", "05-004", "05-005", "05-006",
         "06-001", "06-002", "06-003", "06-009", "06-004", "06-010", "06-005", "06-006",
         "06-007", "06-008", "06-012", "06-011", "06-013", "06-014", "06-015", "06-016",
         "07-001", "07-002", "07-003", "07-004", "07-005", "07-006", "07-007", "07-008", "07-009", "07-010"
       ],
       "criterion": "Independent execution of every stamped Gherkin scenario across all 7 bounded contexts (01-specification through 07-publishing) emits passing Allure results carrying matching @item-NN-SSS tags and zero failures.",
-      "failure": "Any of the 48 stamped scenarios fails, is skipped, is unreached, or lacks matching Allure tag evidence.",
+      "failure": "Any of the 50 stamped scenarios fails, is skipped, is unreached, or lacks matching Allure tag evidence.",
       "target_runtime": "docker-container"
     },
     {

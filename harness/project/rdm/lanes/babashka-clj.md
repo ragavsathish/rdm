@@ -56,3 +56,37 @@ Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.gith
 - **SPARQL & Graph polish (`06-003`)**:
   - Support `GROUP BY`, `COUNT(...)`, and `GROUP_CONCAT(...)` over both CLI `rdm graph query` and live HTTP `/sparql` (never HTTP 400).
   - Emit `rdf:type skos:Collection` alongside `rdf:type rdm:Checklist` on projected checklists so direct `?chk a skos:Collection` queries match without requiring RDFS inference.
+
+## 6. Cycle 05 → Cycle 06 Refinements (Option 2 Governance & Git Merge Landing)
+
+- **Checklist Tailoring / Profiles (`05-005`)**:
+  - A `.yml` / `.yaml` profile passed to `rdm gap [PROFILE] [FILES...]` (including `-c` / `-v`) or `rdm graph build|validate --checklist PROFILE` is recognized as a declarative tailoring profile:
+    ```yaml
+    base: base.txt          # built-in checklist name or relative/absolute path
+    parameters:
+      retention_years: "7"  # substitutes {{ retention_years }} in clause descriptions
+    exclusions:
+      - clause: C-3
+        rationale: "Offline tool; no remote transfer"
+    ```
+  - Fail-closed validation (exit `2`): missing/unreadable `base`, empty base checklist, exclusion with missing/blank `rationale` (naming the clause), or exclusion naming a clause not in `base` (naming the unknown clause).
+  - Active clauses = base clauses minus validly excluded clauses; `rdm gap` exits `0` when all active clauses are referenced, prints parameter-bound descriptions where displayed, and discloses every tailored exclusion with its rationale (both in default gap output and `-c` coverage summary, where active total / missing / covered / percent count active clauses).
+  - In `rdm graph build|validate --checklist PROFILE`: excluded clauses do NOT produce gap violations and are projected with `rdm:tailoredClause` / `rdm:exclusionRationale` (plus `rdfs:comment` / `dcterms:description`) so SPARQL queries can audit every waiver and its rationale.
+- **Controlled Document Structure Governance (`05-006`)**:
+  - Declarative structure rules live either in a standalone YAML file (`rdm gap --structure RULES_YML [FILES...]`) or under `doc_types:` in `dhf/config.yml` (evaluated automatically by `rdm graph validate` and `rdm story release-gate`):
+    ```yaml
+    doc_types:
+      sop:
+        required_frontmatter: [id, revision, owner]
+        required_headings: [Purpose, Scope, Procedure]
+    ```
+    (Standalone `RULES_YML` accepts either top-level `doc_types: {...}` or direct `{sop: {...}}` map.)
+  - For each controlled document declaring frontmatter `type: <t>`:
+    - If `<t>` is unknown (not in `doc_types`), fail cleanly (`exit 2` in `rdm gap --structure`, `exit 1` violation in `rdm graph validate`) naming `<t>` and the document.
+    - Check every field in `required_frontmatter` is present and non-blank in YAML frontmatter.
+    - Check every heading in `required_headings` appears as a real Markdown ATX heading (`#`..`######` followed by whitespace and matching title, trimmed) **strictly outside fenced code blocks** (backtick ```` ``` ```` or tilde `~~~`, including inside blockquotes/lists).
+    - Documents with no `type` declared (and no `default` rule) pass with zero structure violations.
+    - Violations exit `3` in `rdm gap --structure` (exit `0` when clean) and exit `1` in `rdm graph validate`, naming the document path/ID, every missing frontmatter field, and every missing heading.
+- **Git Multi-Commit Branch Merge Landing (`06-011`)**:
+  - `rdm.kernel.git/landing-info` **MUST** resolve the landing merge commit on the default branch for ANY commit on a merged feature branch — even when the feature branch has additional commits after the document edit before `git merge --no-ff`!
+  - Algorithm: compute `first-parent-set` = `git rev-list --first-parent HEAD` and `ancestry-path` = `git rev-list --ancestry-path --reverse <commit>..HEAD`; if `<commit>` is already in `first-parent-set`, it landed directly (`<commit>`), else the landing commit is the **first** SHA in `ancestry-path` that is a member of `first-parent-set` (NEVER inspect only direct merge second-parent `M^2`!). Test explicitly with a multi-commit feature branch in both `core_test.clj` and `graph_test.clj`.

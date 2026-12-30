@@ -133,6 +133,18 @@
    "source": "docs/plan/05-compliance/spec.feature:71"
   },
   {
+   "id": "05-005",
+   "name": "A checklist profile excludes clauses only with documented rationale, binds parameters, and discloses tailored exclusions",
+   "rule": "A checklist may be tailored by a declarative profile that binds parameters and excludes clauses only with rationale",
+   "source": "docs/plan/05-compliance/spec.feature:84"
+  },
+  {
+   "id": "05-006",
+   "name": "Document structure validation checks required frontmatter fields and ATX headings while ignoring fenced code blocks",
+   "rule": "Controlled documents conform to declarative structure rules for required frontmatter and required headings",
+   "source": "docs/plan/05-compliance/spec.feature:103"
+  },
+  {
    "id": "06-001",
    "name": "A committed record becomes a dataset of named graphs, byte-identical while the record is unchanged",
    "rule": "The record is projected into one named graph per source, deterministically",
@@ -290,6 +302,6 @@
   }
  ],
  "counts": {
-  "total": 48
+  "total": 50
  }
 }
