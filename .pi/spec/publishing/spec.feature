@@ -27,20 +27,20 @@ Feature: Publishing
     # publishing.allium, surface CompileDhf, guarantee TraceabilityFilters
     @allium-guarantee.TraceabilityFilters
     @item-07-002
-    Scenario: invert_dependencies, join_to, md_indent, glob, include and gherkin build traceability tables and final documents
+    Scenario: Traceability template helpers invert dependencies, join tables, shift headings, include globs, and lay out scenarios
       Given items with id A depending on B
-      When a template inverts them with invert_dependencies('id', 'deps')
+      When a template inverts their dependency links by id
       Then B is depended on by ['A']
       Given a table with rows r1 (v 1) and r2 (v 2)
-      When a template joins ['r2', 'r1'] to it with join_to
+      When a template joins ['r2', 'r1'] against that table
       Then it reads the rows in that order: "2;1;"
-      When a template indents the snippet "# Title" with md_indent(header_shift=1)
+      When a template shifts heading depth on the snippet "# Title" by 1 level
       Then it reads "## Title"
       Given feature files spec/b/spec.feature ("Feature: B") and spec/a/spec.feature, and a document arch.md with frontmatter id SDS-1 and the heading "# Architecture"
-      When a template includes every file 'spec/*/spec.feature' | glob gives, and 'arch.md' | include | md_indent(1)
+      When a template includes every file matching 'spec/*/spec.feature', and includes 'arch.md' shifted by 1 heading level
       Then it carries spec/a/spec.feature, then spec/b/spec.feature, each as written, and "## Architecture" without the frontmatter
       Given a feature file with a Rule "Within 2 s", a scenario tagged @smoke @allium-rule-success.Raise @REQ-12 whose steps hold "$140" and "<value>", an outline @REQ-13 with Examples, and a comment
-      When a template lays it out with gherkin, given verification data in which REQ-12 is verified by 2 runs
+      When a template formats it as scenario cards against verification data in which REQ-12 is verified by 2 runs
       Then it is Markdown marked for the templates: the Rule a rule-line, each scenario a scenario-card led by its id and, for REQ-12, "✓ verified · 2 runs", its steps' keywords marked, the outline's Examples a table, what its tags cover in words ("rule Raise (success)", "need Alarm"), "$" and "<" escaped, and the comment left out
       When rdm render joins the id r9 to a table holding only r1
       Then rendering exits with status 2, naming r9
@@ -74,9 +74,9 @@ Feature: Publishing
       Then the snippet greeting is "hello" then "world"
       And lines with no markers give no snippets
       And a marker is a whole word: "PRDOC_LIMIT = 3" starts no snippet, and the snippet limit is "LIMIT = PRDOC_LIMIT"
-      When a.py and b.py both hold a snippet keyed "key"
+      When two source files both hold a snippet keyed "key"
       Then collecting them is refused, naming both files
-      And rdm collect exits with status 2, naming b.py
+      And rdm collect exits with status 2, naming the second file
 
   Rule: RDM's user manual is one controlled document, published per release, that discloses every risk
 
@@ -115,7 +115,7 @@ Feature: Publishing
 
   Rule: The device-master-record index and the verification report are generated from the record
 
-    # ../release/allium/release.allium, surface ReleaseEvidence, guarantee DmrIndexFromFrontmatter
+    # publishing.allium, surface CompileDhf, guarantee DmrIndexFromFrontmatter
     @allium-guarantee.DmrIndexFromFrontmatter
     @item-07-008
     Scenario: The DMR index has one entry per controlled document, from its frontmatter
@@ -129,7 +129,7 @@ Feature: Publishing
       Then nothing is indexed, a.md is named, and generation exits with status 1
       And the output is marked GENERATED, and generating it again gives the same file
 
-    # ../release/allium/release.allium, surface ReleaseEvidence, guarantee VerificationReportForAReviewer
+    # publishing.allium, surface CompileDhf, guarantee VerificationReportForAReviewer
     @allium-guarantee.VerificationReportForAReviewer
     @item-07-009
     Scenario: The verification report shows a reviewer who did not run the tests what was verified
@@ -144,13 +144,18 @@ Feature: Publishing
       And it leaves out the labels it already shows, runner internals and Allure's links
       And each step is a verification step, nested, with its own result
       And attachments show text inline up to a limit and images embedded, other files listed, the captured output and the copy of the requirement listed by SHA-256 only
-      And the PDF shows all of it in that order, and an appendix lists every result file with its SHA-256
+      And the rendered PDF shows all of it in that order, and an appendix lists every result file with its SHA-256
       And text from a test reaches the page as text: markup in it is shown, not run
-      And without the typst package a typst executable is used, and with neither the report says so
+      And when the embedded PDF renderer is absent an external renderer executable is used, and with neither the report states the reason cleanly
       And the evidence bundle includes the report, rdm story evidence-report writes it, and its SHA-256 can be checked from the bundle's copy of the results
       And a result it cannot lay out leaves the reason in the bundle, not a crash
       And a symbolic link among the results is never read: its attachment is missing and its file unhashed
       And every run counts, tagged with a declared requirement or not; an unreadable or linked result, and uncommitted changes to the record, are each a reason it is not release-grade
+
+    # publishing.allium, surface CompileDhf, guarantee VerificationReportForAReviewer
+    @allium-guarantee.VerificationReportForAReviewer
+    @item-07-010
+    Scenario: When the spec lives in a separate repository, the verification report names both commits and evaluates runs against the product commit
       Given a record whose spec lives in a repository of its own, and a passing run of that repository's commit
       When the verification report is written
       Then the product's commit is the spec repository's, the record's stays its own, and the header names both

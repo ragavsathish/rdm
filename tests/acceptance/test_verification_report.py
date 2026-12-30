@@ -359,10 +359,10 @@ def test_the_verification_report_is_written_for_an_auditor(tmp_path: Path, monke
         assert report["reasons"] == ["the record has uncommitted changes"], report["reasons"]
 
 
-@allure.tag("item-07-009")
+@allure.tag("item-07-010")
 @allure.label("output", "rdm/publishing/report.py")
 def test_a_spec_in_another_repository_is_the_product(tmp_path: Path) -> None:
-    """item-07-009: when the spec lives in a repository of its own (a submodule,
+    """item-07-010: when the spec lives in a repository of its own (a submodule,
     another checkout), the runs must have tested that repository's commit, the
     product's; the header names it beside the record's."""
     product = tmp_path / "product"

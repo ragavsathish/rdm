@@ -28,18 +28,18 @@ bindings = data.get("results", {}).get("bindings", [])
 print(int(bindings[0]["n"]["value"]) if bindings else 0)
 ' <<<"$resp" 2>/dev/null || echo 0)"
 
-if (( count < 44 )); then
-  echo "SPARQL graph projected only $count requirements (expected >= 44 for RDM)"
+if (( count < 48 )); then
+  echo "SPARQL graph projected only $count requirements (expected >= 48 for RDM)"
   exit 1
 fi
 
-anchor_query='ASK { ?a a rdm:Requirement ; dcterms:identifier "item-01-001" . ?b a rdm:Requirement ; dcterms:identifier "item-07-009" . }'
+anchor_query='ASK { ?a a rdm:Requirement ; dcterms:identifier "item-01-001" . ?b a rdm:Requirement ; dcterms:identifier "item-07-010" . }'
 ask_resp="$(curl -sfG --data-urlencode "query=$anchor_query" -H "Accept: application/sparql-results+json" "$URL/sparql")" || {
-  echo "SPARQL ASK for anchor requirements item-01-001 and item-07-009 failed"
+  echo "SPARQL ASK for anchor requirements item-01-001 and item-07-010 failed"
   exit 1
 }
 grep -q '"boolean"[[:space:]]*:[[:space:]]*true' <<<"$ask_resp" || {
-  echo "SPARQL graph is missing anchor requirements item-01-001 and/or item-07-009"
+  echo "SPARQL graph is missing anchor requirements item-01-001 and/or item-07-010"
   exit 1
 }
 
@@ -53,4 +53,4 @@ if [[ "$upd_status" != "403" ]]; then
   exit 1
 fi
 
-echo "RDM live SPARQL graph verified ($count requirements including item-01-001..item-07-009; SPARQL Update refused 403)"
+echo "RDM live SPARQL graph verified ($count requirements including item-01-001..item-07-010; SPARQL Update refused 403)"

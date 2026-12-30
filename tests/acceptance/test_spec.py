@@ -102,15 +102,13 @@ def test_the_spec_is_read_as_the_factory_checklist_reads_it(tmp_path: Path) -> N
                  "print(sorted(m for m in sys.modules if 'backlog' in m.lower() or 'jira' in m.lower()))")
         out = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=True).stdout
         assert out.strip() == "[]"
-    if LOYLY_PLAN.is_dir():
-        with verification_step("Löyly's own spec reads as its checklist golden: 201 stamped items, per context"):
-            loyly = read_spec(LOYLY_PLAN, ROOT / "loyly")
-            counts = {}
-            for item in loyly.items:
-                counts[item.context] = counts.get(item.context, 0) + 1
-            attach("Löyly counts", counts)
-            assert len(loyly.items) == 201 and counts == LOYLY_COUNTS
-            assert loyly.unstamped == [] and loyly.duplicates() == {} and loyly.problems == []
+    with verification_step("RDM's own committed slice plan reads deterministically against its golden checklist"):
+        import json
+
+        golden = json.loads((ROOT / "harness" / "oracle" / "checklist.golden.json").read_text(encoding="utf-8"))
+        own = read_spec(ROOT / ".pi" / "plan", ROOT)
+        assert [i.requirement for i in own.items] == [f"item-{it['id']}" for it in golden["items"]]
+        assert own.unstamped == [] and own.duplicates() == {} and own.problems == []
 
 
 AREA = """{:desk
@@ -207,14 +205,25 @@ def test_user_needs_are_read_from_the_event_model_allium_and_storm(tmp_path: Pat
         assert spec.needs_of(by_id["item-01-002"]) == ["desk/operator-desk"]  # its context's need
         assert spec.directly_addressed(desk) == ["item-01-001"]
         assert spec.needs_of(by_id["item-02-001"]) == ["Report"]
-    if LOYLY_PLAN.is_dir():
-        with verification_step("Löyly's own spec: six needs, one screen per context, each directly addressed"):
-            loyly = read_spec(LOYLY_PLAN, ROOT / "loyly")
-            attach("Löyly needs", {n.id: loyly.directly_addressed(n) for n in loyly.needs})
-            assert len(loyly.needs) == 6 and all(loyly.directly_addressed(n) for n in loyly.needs)
+    with verification_step("RDM's own committed slice plan resolves every bounded context's needs, directly addressed"):
+        own = read_spec(ROOT / ".pi" / "plan", ROOT)
+        attach("RDM needs", {n.id: own.directly_addressed(n) for n in own.needs})
+        assert len(own.needs) >= 14 and all(own.directly_addressed(n) for n in own.needs)
 
 
-@allure.tag("item-01-001")
+@pytest.mark.skipif(not LOYLY_PLAN.is_dir(), reason="optional loyly submodule not checked out")
+def test_optional_loyly_submodule_spec() -> None:
+    """Optional external-submodule check (never gates RDM's own deterministic acceptance suite)."""
+    loyly = read_spec(LOYLY_PLAN, ROOT / "loyly")
+    counts = {}
+    for item in loyly.items:
+        counts[item.context] = counts.get(item.context, 0) + 1
+    assert len(loyly.items) == 201 and counts == LOYLY_COUNTS
+    assert loyly.unstamped == [] and loyly.duplicates() == {} and loyly.problems == []
+    assert len(loyly.needs) == 6 and all(loyly.directly_addressed(n) for n in loyly.needs)
+
+
+@allure.tag("item-01-006")
 @allure.label("output", "rdm/specification/gherkin.py")
 @allure.label("output", "rdm/specification/spec.py")
 def test_plain_gherkin_is_read_by_glob_with_any_id_convention(tmp_path: Path) -> None:

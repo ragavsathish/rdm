@@ -110,8 +110,4 @@ surface RiskRegisterDesk {
         -- A residual not evaluated (a control with no passing test), unacceptable, or
         -- acceptable only with a justification nobody recorded blocks release, as does
         -- an unknown status; a proposed rating only warns.
-
-    @guarantee RisksProjectedWithShapes
-        -- The register is projected into the graph, each risk with its residual
-        -- decision, and the graph's shapes block exactly what the release gate blocks.
 }

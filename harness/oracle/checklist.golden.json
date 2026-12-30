@@ -2,33 +2,39 @@
  "items": [
   {
    "id": "01-001",
-   "name": "Every tagged scenario is a requirement, wherever the spec's layout keeps it",
+   "name": "Every tagged scenario in a structured slice plan is read in order and never dropped quietly",
    "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
    "source": "docs/plan/01-specification/spec.feature:14"
+  },
+  {
+   "id": "01-006",
+   "name": "Plain Gherkin feature trees are discovered by convention or configured globs, exclusions, and id patterns",
+   "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
+   "source": "docs/plan/01-specification/spec.feature:32"
   },
   {
    "id": "01-002",
    "name": "rdm init scaffolds a project that builds offline, and refuses a directory that exists",
    "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
-   "source": "docs/plan/01-specification/spec.feature:44"
+   "source": "docs/plan/01-specification/spec.feature:49"
   },
   {
    "id": "01-003",
    "name": "rdm adopt lays down the DHF skeleton and the CI gates, skipping what exists",
    "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
-   "source": "docs/plan/01-specification/spec.feature:59"
+   "source": "docs/plan/01-specification/spec.feature:64"
   },
   {
    "id": "01-004",
    "name": "The release gate warns of each user need without an approved validation record",
    "rule": "Validation is made by a person, and a user need without it shows at release",
-   "source": "docs/plan/01-specification/spec.feature:82"
+   "source": "docs/plan/01-specification/spec.feature:87"
   },
   {
    "id": "01-005",
    "name": "A need is a Feature by default, or an event-model screen with its Allium surfaces and storm events",
    "rule": "The user needs come from the source the spec's configuration names",
-   "source": "docs/plan/01-specification/spec.feature:97"
+   "source": "docs/plan/01-specification/spec.feature:102"
   },
   {
    "id": "02-001",
@@ -38,33 +44,45 @@
   },
   {
    "id": "02-002",
-   "name": "A register or policy that cannot be evaluated as written blocks release, naming the risk or the document",
+   "name": "A malformed risk register, missing policy, duplicate identity, or incomplete hazard chain blocks release",
    "rule": "The release gate blocks a register it cannot evaluate as written",
    "source": "docs/plan/02-risk/spec.feature:42"
+  },
+  {
+   "id": "02-004",
+   "name": "Invalid risk categories, STRIDE links, undeclared controls, or policy-contradicting scores block release",
+   "rule": "The release gate blocks a register it cannot evaluate as written",
+   "source": "docs/plan/02-risk/spec.feature:74"
   },
   {
    "id": "02-003",
    "name": "An unevaluated, unacceptable or unaccepted residual blocks release; a proposed rating only warns",
    "rule": "A risk is released only with an evaluated, acceptable or accepted residual and a known status",
-   "source": "docs/plan/02-risk/spec.feature:89"
+   "source": "docs/plan/02-risk/spec.feature:102"
   },
   {
    "id": "03-001",
-   "name": "An unreadable result blocks release and is named, and a failed step fails its run",
+   "name": "An unreadable, corrupt, symlinked, or malformed result blocks release and fails verify",
    "rule": "A result RDM cannot read is never counted as a pass",
    "source": "docs/plan/03-test_evidence/spec.feature:14"
   },
   {
+   "id": "03-004",
+   "name": "A failed or broken inner verification step fails its run, and mistyped requirement tags raise orphan warnings",
+   "rule": "A result RDM cannot read is never counted as a pass",
+   "source": "docs/plan/03-test_evidence/spec.feature:42"
+  },
+  {
    "id": "03-002",
-   "name": "The pytest plugin labels each run of a claiming test with the commit under test",
+   "name": "The test-runner plugin labels each run of a claiming test with the commit under test",
    "rule": "A run that claims a requirement carries the commit it tested",
-   "source": "docs/plan/03-test_evidence/spec.feature:49"
+   "source": "docs/plan/03-test_evidence/spec.feature:56"
   },
   {
    "id": "03-003",
-   "name": "executor.json and environment.properties name the executor and the environment",
+   "name": "executor.json and environment.properties name the executor and the runtime environment",
    "rule": "The results of an acceptance run record who ran it and where",
-   "source": "docs/plan/03-test_evidence/spec.feature:65"
+   "source": "docs/plan/03-test_evidence/spec.feature:72"
   },
   {
    "id": "04-001",
@@ -86,7 +104,7 @@
   },
   {
    "id": "04-004",
-   "name": "The reusable workflow and the gates action run RDM's gates at the revision the caller pins",
+   "name": "Reusable CI automation runs RDM's gates at the exact revision the caller pins",
    "rule": "RDM's gates can be reused in another repository's CI, pinned to one RDM revision",
    "source": "docs/plan/04-release/spec.feature:83"
   },
@@ -152,8 +170,8 @@
   },
   {
    "id": "06-005",
-   "name": "The whole record is written as a Graph Explorer file, a class left out on request",
-   "rule": "The graph can be opened in AWS Graph Explorer as a file",
+   "name": "The whole record is exported as a visual graph-explorer file, omitting requested classes",
+   "rule": "The graph can be exported as a standalone file for visual graph explorers",
    "source": "docs/plan/06-graph/spec.feature:112"
   },
   {
@@ -218,7 +236,7 @@
   },
   {
    "id": "07-002",
-   "name": "invert_dependencies, join_to, md_indent, glob, include and gherkin build traceability tables and final documents",
+   "name": "Traceability template helpers invert dependencies, join tables, shift headings, include globs, and lay out scenarios",
    "rule": "Templates have the filters a traceability table needs",
    "source": "docs/plan/07-publishing/spec.feature:30"
   },
@@ -263,9 +281,15 @@
    "name": "The verification report shows a reviewer who did not run the tests what was verified",
    "rule": "The device-master-record index and the verification report are generated from the record",
    "source": "docs/plan/07-publishing/spec.feature:135"
+  },
+  {
+   "id": "07-010",
+   "name": "When the spec lives in a separate repository, the verification report names both commits and evaluates runs against the product commit",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:158"
   }
  ],
  "counts": {
-  "total": 44
+  "total": 48
  }
 }

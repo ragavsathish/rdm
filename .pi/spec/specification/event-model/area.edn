@@ -2,9 +2,13 @@
 ;; Specification: a project comes under RDM (init, adopt), and validation by a person shows
 ;; at release. Allium: ../allium/scaffolding.allium.
 {:specification
- {:description "Specification: scaffolding a project, adopting a repository, and validation visible at release."
+ {:description "Specification: reading specs, scaffolding a project, adopting a repository, and validation visible at release."
   :screens
-  {:specification/scaffold-project
+  {:specification/read-specification
+   {:description "A regulatory author or downstream context can read the specification whole as stamped requirements and user needs."
+    :grain/allium [{:spec ".pi/spec/specification/allium/scaffolding.allium" :kind :surface :name "ReadSpecification"}]
+    :commands #{}}
+   :specification/scaffold-project
    {:description "A regulatory author can scaffold a new compliant documentation project from a single command."
     :grain/allium [{:spec ".pi/spec/specification/allium/scaffolding.allium" :kind :surface :name "ScaffoldProject"}]
     :commands #{:specification/init}}

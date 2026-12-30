@@ -104,17 +104,17 @@ Feature: Graph
       When a shapes or checklist file is not RDF
       Then the command reports an error and exits 2, never with a traceback
 
-  Rule: The graph can be opened in AWS Graph Explorer as a file
+  Rule: The graph can be exported as a standalone file for visual graph explorers
 
     # graph.allium, rule ExplorerFile (requires 1)
     @allium-rule-success.ExplorerFile @allium-rule-failure.ExplorerFile.1
     @item-06-005
-    Scenario: The whole record is written as a Graph Explorer file, a class left out on request
+    Scenario: The whole record is exported as a visual graph-explorer file, omitting requested classes
       Given a record with needs, requirements, documents, risks and test runs
-      When the author writes the graph as a Graph Explorer file
-      Then the file has Graph Explorer's envelope and connection
+      When the author writes the graph as a graph-explorer file
+      Then the file has the explorer envelope and connection metadata
       And every node of the record, of every kind, and nothing from the vocabulary
-      And every link between two record nodes, in Graph Explorer's edge-id form, and no rdf:type statement
+      And every link between two record nodes, with stable edge identifiers, and no rdf:type statement
       When a class is left out
       Then its nodes and their links are dropped, with the nodes that hang only from them, and only those
       And the command writes the file from a fresh projection or from a built store
@@ -156,7 +156,7 @@ Feature: Graph
 
   Rule: Risks are in the graph, with shapes that block what the release gate blocks
 
-    # ../risk/allium/risk.allium, surface RiskRegisterDesk, guarantee RisksProjectedWithShapes
+    # graph.allium, surface ExploreGraph, guarantee RisksProjectedWithShapes
     @allium-guarantee.RisksProjectedWithShapes
     @item-06-008
     Scenario: Each risk's facts are in the risks graph, and the shapes block the risks the gate blocks

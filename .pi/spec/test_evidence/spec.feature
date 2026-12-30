@@ -7,11 +7,11 @@ Feature: Test evidence
 
   Rule: A result RDM cannot read is never counted as a pass
 
-    # ../release/allium/release.allium, surface TraceVerification, guarantee UnreadableResultNeverPasses;
+    # test-evidence.allium, surface CollectTestEvidence, guarantee UnreadableResultNeverPasses;
     # test-evidence.allium, rule ReadAllureResult (requires 1 to 4)
     @allium-guarantee.UnreadableResultNeverPasses
     @item-03-001
-    Scenario: An unreadable result blocks release and is named, and a failed step fails its run
+    Scenario: An unreadable, corrupt, symlinked, or malformed result blocks release and fails verify
       Given a spec whose only requirement is item-01-001, addressing the need Release
       And a passing Allure result "a" tagged item-01-001
       Then the release gate passes
@@ -33,23 +33,30 @@ Feature: Test evidence
         | link          | it is a symbolic link to a result elsewhere     |
         | deep          | JSON nested 100000 levels deep                  |
       Then release is blocked by that unreadable result alone
+      When a result "x-result.json" cannot be read and verify is run
+      Then verify exits non-zero and the verification data lists x-result.json as unreadable
+
+    # test-evidence.allium, surface CollectTestEvidence, guarantee UnreadableResultNeverPasses
+    @allium-guarantee.UnreadableResultNeverPasses
+    @item-03-004
+    Scenario: A failed or broken inner verification step fails its run, and mistyped requirement tags raise orphan warnings
+      Given a spec whose only requirement is item-01-001, addressing the need Release
+      And a passing Allure result "a" tagged item-01-001
       When failing runs beside the passing result "a" are tagged "Item-01-001", "item_01_001", "item–01-001" and "item-01-777"
       Then release passes, and the gate warns "Allure result tag <tag> matches no requirement" for each of the four
       When a run marked passed has an inner step that failed, and another an inner step that broke
       Then both runs have failed, and so have the requirements they claim
-      When a result "x-result.json" cannot be read and verify is run
-      Then verify exits non-zero and the verification data lists x-result.json as unreadable
 
   Rule: A run that claims a requirement carries the commit it tested
 
-    # ../release/allium/release.allium, surface TraceVerification, guarantee RunLabelledWithTheCommitUnderTest;
+    # test-evidence.allium, surface CollectTestEvidence, guarantee RunLabelledWithTheCommitUnderTest;
     # test-evidence.allium, rule LabelRun
     @allium-guarantee.RunLabelledWithTheCommitUnderTest
     @item-03-002
-    Scenario: The pytest plugin labels each run of a claiming test with the commit under test
+    Scenario: The test-runner plugin labels each run of a claiming test with the commit under test
       Given a committed repository whose spec holds item-01-001 and item-01-002, with its DHF in sw/dhf
       And tests test_alarm tagged item-01-001, test_log tagged item-01-002, test_undeclared tagged item-01-099 and test_untagged with no tag
-      When the tests run with rdm.pytest_plugin on a clean working tree
+      When the tests run with the RDM test-runner plugin on a clean working tree
       Then the results of test_alarm and test_log carry the commit label of the repository's HEAD
       And test_alarm carries no worktree label
       And test_undeclared and test_untagged carry no commit label
@@ -58,15 +65,15 @@ Feature: Test evidence
 
   Rule: The results of an acceptance run record who ran it and where
 
-    # ../release/allium/release.allium, surface TraceVerification, guarantee RunRecordsWhoRanItAndWhere;
+    # test-evidence.allium, surface CollectTestEvidence, guarantee RunRecordsWhoRanItAndWhere;
     # test-evidence.allium, rule RecordRunEnvironment
     @allium-guarantee.RunRecordsWhoRanItAndWhere
     @item-03-003
-    Scenario: executor.json and environment.properties name the executor and the environment
+    Scenario: executor.json and environment.properties name the executor and the runtime environment
       Given a committed repository whose two tests claim item-01-001
-      When the tests run with rdm.pytest_plugin on GitHub Actions, run 7001 attempt 2, run number 42 of the workflow "Design controls" in acme/device, by octocat on a pull_request, on a Linux X64 runner
-      Then executor.json names "GitHub Actions" of type github, build order 42, the build name "Design controls #42" and the URL https://github.com/acme/device/actions/runs/7001/attempts/2
-      And environment.properties records the operating system, the Python, pytest, allure-pytest and RDM versions
+      When the tests run with the RDM test-runner plugin in CI, run 7001 attempt 2, run number 42 of the workflow "Design controls" in acme/device, by octocat on a pull_request, on a Linux X64 runner
+      Then executor.json names the CI service, build order 42, the build name "Design controls #42" and the run attempt URL
+      And environment.properties records the operating system, runtime, test runner, evidence reporter and RDM versions
       And the commit under test with the worktree "clean"
       And ci.actor octocat, ci.workflow "Design controls", ci.event pull_request and ci.runner "Linux X64", and no user
       When the tests run locally with an uncommitted file in the repository

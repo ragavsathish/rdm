@@ -2,12 +2,9 @@
 -- .pi/spec/publishing/allium/publishing.allium
 --
 -- Scope: the publishing context: a design history file compiled from the record
--- (Markdown templates rendered against data files, the filters of a traceability table,
--- post-processing, snippets from source) and RDM's own user manual. The surfaces are
--- the needs this context is home to: compile-dhf and user-manual (event-model/area.edn).
--- The device-master-record index and the verification report are generated here too;
--- the need they serve, release-evidence, is the release context's
--- (../../release/allium/release.allium, surface ReleaseEvidence).
+-- (templates rendered against data files, traceability helpers, post-processing,
+-- snippets from source, DMR index, verification report) and RDM's own user manual.
+-- The surfaces are the needs this context is home to: compile-dhf and user-manual.
 
 ------------------------------------------------------------
 -- External Entities
@@ -44,9 +41,9 @@ entity Snippet {
 -- Rules
 ------------------------------------------------------------
 
--- Render a Markdown template with Jinja2 against the data files supplied, each under
--- its file name; then post-process the Markdown (numbering, a second pass with the
--- first pass's words, auditor-note exclusion) as the render configuration names.
+-- Render a document template against the data files supplied, each under its file
+-- name; then post-process the output (numbering, a second pass with the first pass's
+-- words, auditor-note exclusion) as the render configuration names.
 rule Render {
     when: Render(author, template, data_files)
     -- 1. every value the template uses is supplied by the data (refused, naming it)
@@ -83,14 +80,9 @@ surface CompileDhf {
     provides:
         Render(author, template, data_files)
 
-    @guarantee SpecReadAsTaggedGherkin
-        -- The spec's requirements are its Gherkin scenarios tagged with an id, each
-        -- with its Feature, Rule, title, source and tags; a scenario with none is
-        -- listed, never silently dropped.
-
     @guarantee TraceabilityFilters
-        -- A template has invert_dependencies, join_to and md_indent to build a
-        -- traceability table; join_to refuses an id its table lacks.
+        -- Templates provide dependency inversion, table joining, heading indentation,
+        -- file inclusion, and scenario layout helpers; joining an unknown id is refused.
 
     @guarantee MarkdownPostProcessed
         -- Rendered Markdown is numbered, given the words its first render produced, and
@@ -99,6 +91,14 @@ surface CompileDhf {
     @guarantee SnippetsFromSource
         -- Code between RDOC <key> and ENDRDOC is a snippet under its key; a key
         -- collected twice is refused, naming both files.
+
+    @guarantee DmrIndexFromFrontmatter
+        -- The device-master-record index lists every controlled document from its own
+        -- frontmatter.
+
+    @guarantee VerificationReportForAReviewer
+        -- The verification report shows someone who did not run the tests what was
+        -- tested, where, by whom, and whether the evidence is release-grade.
 }
 
 -- A user learns from RDM's user manual, a controlled document of each release, how to

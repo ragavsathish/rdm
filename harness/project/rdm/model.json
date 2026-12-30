@@ -1,7 +1,7 @@
 {
   "schema": "loyly.c4-plates.v1",
   "system": "rdm",
-  "description": "C4 container/component hierarchy mapping RDM's four architectural parts and seven bounded contexts (44 stamped scenarios) for hierarchical Bayesian posteriors and panel verification.",
+  "description": "C4 container/component hierarchy mapping RDM's four architectural parts and seven bounded contexts (48 stamped scenarios) for hierarchical Bayesian posteriors and panel verification.",
   "containers": [
     {
       "id": "record",

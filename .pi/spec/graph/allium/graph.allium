@@ -126,6 +126,10 @@ surface ExploreGraph {
     @guarantee GateRulesAsShapes
         -- SHACL shapes block exactly what the release gate blocks, each result on its node.
 
+    @guarantee RisksProjectedWithShapes
+        -- The register is projected into the graph, each risk with its residual
+        -- decision, and the graph's shapes block exactly what the release gate blocks.
+
     @guarantee DocumentsLinkTheirClauses
         -- A document links to the clauses its reference tags name, matched as rdm gap
         -- matches, so an unreferenced clause is one rdm gap reports missing.

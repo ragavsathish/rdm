@@ -72,6 +72,21 @@ def test_a_result_that_cannot_be_read_is_never_a_pass(tmp_path: Path) -> None:
         _allure_result(case, "a", "passed", "item-01-001")
         (case / "b-result.json").write_text("[" * 100000 + "]" * 100000)
         assert [e.name for e in run_release_gate(dhf, case).events if e.blocking] == [UNREADABLE_RESULT]
+
+    with verification_step("verify names a result file it cannot read, and exits non-zero, as the gate blocks"):
+        (results / "x-result.json").write_text('{"status": "failed", "labels": [')
+        out_file = tmp_path / "verification.yml"
+        assert verify_command(dhf, results, out_file) == 1
+        data = yaml.safe_load(out_file.read_text())
+        assert data["unreadable"] == ["x-result.json"]
+
+
+@allure.tag("item-03-004")
+@allure.label("output", "rdm/evidence/allure.py")
+def test_nested_step_failures_and_orphan_tag_warnings(tmp_path: Path) -> None:
+    """item-03-004: a failed or broken inner verification step fails its run,
+    and mistyped requirement tags raise orphan warnings without blocking."""
+    dhf = _approved_dhf(tmp_path, ["Release"])
     with verification_step("a run tagged with a mistyped id is an orphan warning, never silence"):
         case = tmp_path / "mistyped"
         _allure_result(case, "a", "passed", "item-01-001")
@@ -84,7 +99,6 @@ def test_a_result_that_cannot_be_read_is_never_a_pass(tmp_path: Path) -> None:
         assert {f"Allure result tag {tag} matches no requirement" for tag in mistyped} <= set(gate.warnings), \
             gate.warnings
 
-
     with verification_step("a run whose step failed or broke has failed, though the run says passed"):
         stepped = tmp_path / "allure-steps"
         stepped.mkdir()
@@ -95,12 +109,5 @@ def test_a_result_that_cannot_be_read_is_never_a_pass(tmp_path: Path) -> None:
                  "steps": [{"name": "outer", "status": "passed", "steps": [{"name": "inner", "status": status}]}]}))
         report = allure_ingest.reconcile({"item-09-001", "item-09-002"}, stepped)
         assert report.failed == ["item-09-001", "item-09-002"], report.by_id
-
-    with verification_step("verify names a result file it cannot read, and exits non-zero, as the gate blocks"):
-        (results / "x-result.json").write_text('{"status": "failed", "labels": [')
-        out_file = tmp_path / "verification.yml"
-        assert verify_command(dhf, results, out_file) == 1
-        data = yaml.safe_load(out_file.read_text())
-        assert data["unreadable"] == ["x-result.json"]
 
 

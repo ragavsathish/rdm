@@ -76,6 +76,119 @@ def fetch_state(dhf_dir: Path, results_dir: Path | None) -> State:
 # -----
 # Pure: the state in, the events out.
 
+@dataclass(frozen=True)
+class GateFinding:
+    """One policy finding produced by the single declarative release-gate engine.
+
+    Both ``rdm story release-gate`` (via ``derive``) and the SHACL knowledge graph
+    (via ``gate_findings`` -> ``rdm:finding``) project from this one rule source so
+    the two gates cannot drift.
+    """
+
+    event_name: str
+    message: str
+    subject_kind: str = "record"      # record | requirement | need | risk | run
+    subject_id: str | None = None
+    graph_message: str | None = None
+
+    @property
+    def blocking(self) -> bool:
+        return self.event_name.startswith("Release Blocked")
+
+
+def evaluate_policy(state: State) -> list[GateFinding]:
+    """Single source of truth for release-gate policy rules."""
+    if not state.spec_found:
+        return [GateFinding(
+            NO_SPEC,
+            "no spec found: name its plan directory as `spec` in the DHF's config.yml, "
+            "or keep it at .pi/plan in the repository",
+        )]
+    findings = [
+        GateFinding(UNSTAMPED, f"scenario {title!r} at {source} carries no requirement id tag")
+        for source, title in state.unstamped
+    ]
+    findings += [
+        GateFinding(STAMPED_TWICE, f"{ident} tags more than one scenario: {', '.join(sources)}")
+        for ident, sources in sorted(state.duplicates.items())
+    ]
+    findings += [
+        GateFinding(UNREADABLE_SPEC, f"spec file cannot be read: {problem}")
+        for problem in state.problems
+    ]
+    ids = {r["id"] for r in state.requirements}
+    if not ids:
+        return findings + [GateFinding(
+            NO_REQUIREMENTS,
+            "the spec holds no scenario tagged with a requirement id (nothing to verify)",
+        )]
+    findings += [
+        GateFinding(
+            REQUIREMENT_FAILED,
+            f"requirement {i} FAILED verification ({state.report.by_id[i].failed} failing test(s))",
+            subject_kind="requirement",
+            subject_id=i,
+            graph_message="requirement has a failed or broken test run",
+        )
+        for i in state.report.failed
+    ]
+    findings += [
+        GateFinding(
+            REQUIREMENT_UNTESTED,
+            f"requirement {i} not verified by any passing Allure test",
+            subject_kind="requirement",
+            subject_id=i,
+            graph_message="requirement is not verified by any passing test run",
+        )
+        for i in state.report.untested
+    ]
+    findings += [
+        GateFinding(
+            UNREADABLE_RESULT,
+            f"result file {name} cannot be read: it could hold a failed run",
+        )
+        for name in state.report.unreadable
+    ]
+    findings += [
+        GateFinding(
+            RISK_FINDING if f.blocking else RISK_WARNING,
+            f.message,
+            subject_kind="risk",
+        )
+        for f in state.risk_findings
+    ]
+    findings += [
+        GateFinding(
+            NEED_UNADDRESSED,
+            f"user need {need} is addressed by no requirement",
+            subject_kind="need",
+            subject_id=need,
+            graph_message="user need is addressed by no requirement",
+        )
+        for need, covering in state.needs.items() if not covering
+    ]
+    findings += [
+        GateFinding(
+            NEED_UNVALIDATED,
+            f"user need {un} has no approved validation record "
+            f"(add {state.dhf_name}/validation/<name>-validation.json "
+            f"with \"user_need\": \"{un}\")",
+            subject_kind="need",
+            subject_id=un,
+        )
+        for un in state.unvalidated
+    ]
+    findings += [
+        GateFinding(
+            ORPHAN_TAG,
+            f"Allure result tag {tag} matches no requirement",
+            subject_kind="run",
+        )
+        for tag in relevant_orphans(state.report.orphan_ids, ids)
+    ]
+    return findings
+
+
 def result_events(report: allure.VerificationReport, ids: set[str]) -> list[Event]:
     """What the executed results say: every requirement verified by a
     passing test, and no tag that names no requirement (a warning)."""
@@ -91,41 +204,9 @@ def result_events(report: allure.VerificationReport, ids: set[str]) -> list[Even
 
 
 def derive(state: State) -> list[Event]:
-    """Every event the rules produce, and the verdict over them:
-      1. the spec is found and read whole: no unstamped scenario, no item
-         stamped twice, no file it cannot read;
-      2. at least one requirement;
-      3. every requirement is verified by a passing test, and every result
-         file can be read;
-      4. every user need is addressed by a requirement that covers one of its
-         rules or guarantees;
-      5. no blocking finding of the risk rules (item-02-002).
-    A user need with no approved validation record (item-01-004), a proposed risk
-    and an orphan tag only warn. Whether a passing test genuinely verifies
-    its requirement is judged by the review of the pull request."""
-    if not state.spec_found:
-        return [Event(NO_SPEC, "no spec found: name its plan directory as `spec` in the DHF's config.yml, "
-                               "or keep it at .pi/plan in the repository")]
-    events = [Event(UNSTAMPED, f"scenario {title!r} at {source} carries no requirement id tag")
-              for source, title in state.unstamped]
-    events += [Event(STAMPED_TWICE, f"{ident} tags more than one scenario: {', '.join(sources)}")
-               for ident, sources in sorted(state.duplicates.items())]
-    events += [Event(UNREADABLE_SPEC, f"spec file cannot be read: {problem}") for problem in state.problems]
-    ids = {r["id"] for r in state.requirements}
-    if not ids:
-        return events + [Event(NO_REQUIREMENTS,
-                               "the spec holds no scenario tagged with a requirement id (nothing to verify)")]
-    results = result_events(state.report, ids)
-    events += [e for e in results if e.blocking]
-    events += [Event(RISK_FINDING if f.blocking else RISK_WARNING, f.message) for f in state.risk_findings]
-    events += [Event(NEED_UNADDRESSED, f"user need {need} is addressed by no requirement")
-               for need, covering in state.needs.items() if not covering]
-    events += [Event(NEED_UNVALIDATED, f"user need {un} has no approved validation record "
-                                       f"(add {state.dhf_name}/validation/<name>-validation.json "
-                                       f"with \"user_need\": \"{un}\")")
-               for un in state.unvalidated]
-    events += [e for e in results if not e.blocking]
-    if not any(e.blocking for e in events):  # a conclusion over all of them
+    """Project the declarative policy findings into release-gate events."""
+    events = [Event(f.event_name, f.message) for f in evaluate_policy(state)]
+    if not any(e.blocking for e in events):
         events.insert(0, Event(RELEASE_PERMITTED, "release permitted"))
     return events
 
@@ -162,6 +243,14 @@ def run_release_gate(dhf_dir: Path, allure_results_dir: Path) -> ReleaseResult:
 # What the release gate blocks about the record as a whole, not about one
 # requirement, user need or risk: the graph puts these on the record (item-06-004).
 WHOLE_RECORD = (NO_SPEC, NO_REQUIREMENTS, UNSTAMPED, STAMPED_TWICE, UNREADABLE_SPEC, UNREADABLE_RESULT)
+
+
+def gate_findings(dhf_dir: Path, allure_results_dir: Path | None = None) -> list[GateFinding]:
+    """All blocking release-gate policy findings (record, requirement, need) from the single rule engine."""
+    return [
+        f for f in evaluate_policy(fetch_state(Path(dhf_dir), allure_results_dir))
+        if f.blocking and f.subject_kind in ("record", "requirement", "need")
+    ]
 
 
 def record_findings(dhf_dir: Path, allure_results_dir: Path | None = None) -> list[str]:

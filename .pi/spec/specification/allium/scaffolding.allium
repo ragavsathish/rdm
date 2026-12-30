@@ -1,12 +1,10 @@
 -- allium: 3
 -- .pi/spec/specification/allium/scaffolding.allium
 --
--- Scope: the specification context: how a project comes under RDM (rdm init for a new
--- one, rdm adopt for an existing repository) and how validation by a person shows at
--- release. Reading the spec itself is guaranteed on the surfaces of the contexts whose
--- needs it serves (publishing: CompileDhf; release: TraceVerification). The surfaces
--- here are the needs this context is home to: scaffold-project, adopt-repository,
--- validation-visible (event-model/area.edn).
+-- Scope: the specification context: how RDM reads a specification (tagged Gherkin
+-- scenarios and user needs), how a project comes under RDM (rdm init / rdm adopt),
+-- and how validation by a person shows at release. Every guarantee verified by this
+-- context's scenarios is owned right here (zero cross-context Allium leaks).
 
 ------------------------------------------------------------
 -- External Entities
@@ -95,6 +93,23 @@ actor Reviewer {
 -- Surfaces
 ------------------------------------------------------------
 
+-- A regulatory author or downstream context can read the specification whole as
+-- stamped Gherkin requirements and structured user needs without importing any
+-- planning tool.
+surface ReadSpecification {
+    facing author: RegulatoryAuthor
+
+    @guarantee SpecReadAsTaggedGherkin
+        -- The spec's requirements are its Gherkin scenarios tagged with an id, each
+        -- with its Feature, Rule, title, source and tags; a scenario with none is
+        -- listed, never silently dropped.
+
+    @guarantee SpecNeedsReadFromTheirSource
+        -- The user needs come from the source the spec's configuration names (each
+        -- Feature by default, or an adapter's richer model) and each requirement
+        -- addresses the needs that source links it to.
+}
+
 -- A regulatory author can scaffold a new compliant documentation project from a single
 -- command.
 surface ScaffoldProject {
@@ -113,10 +128,6 @@ surface AdoptRepository {
 
     provides:
         Adopt(author, repository)
-
-    @guarantee GatesReusableInCi
-        -- RDM's gates run in the adopted repository's CI from RDM's reusable workflow and
-        -- actions, installed from the one RDM revision the caller pins.
 }
 
 -- A reviewer can see, at release, which user needs have no approved validation by a
