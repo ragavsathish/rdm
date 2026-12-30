@@ -1,0 +1,84 @@
+{
+  "schema": "loyly.c4-plates.v1",
+  "system": "rdm",
+  "description": "C4 container/component hierarchy mapping RDM's four architectural parts and seven bounded contexts (44 stamped scenarios) for hierarchical Bayesian posteriors and panel verification.",
+  "containers": [
+    {
+      "id": "record",
+      "name": "Record",
+      "description": "Reads the immutable design record in git: Gherkin specs (and Löyly layout adapter), risk registers/policies, validation records, and executed Allure test runs.",
+      "components": [
+        {
+          "id": "01-specification",
+          "name": "Design specification",
+          "item_prefix": "01-",
+          "spec": "docs/plan/01-specification/spec.feature",
+          "nondeterministic_items": []
+        },
+        {
+          "id": "02-risk",
+          "name": "Risk register and policy",
+          "item_prefix": "02-",
+          "spec": "docs/plan/02-risk/spec.feature",
+          "nondeterministic_items": []
+        },
+        {
+          "id": "03-test_evidence",
+          "name": "Test evidence",
+          "item_prefix": "03-",
+          "spec": "docs/plan/03-test_evidence/spec.feature",
+          "nondeterministic_items": []
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "name": "Gates",
+      "description": "Pass/block regulatory decisions over the record: release gate, verification reconciliation, compliance gap analysis, and reusable CI.",
+      "components": [
+        {
+          "id": "04-release",
+          "name": "Release gate and evidence bundle",
+          "item_prefix": "04-",
+          "spec": "docs/plan/04-release/spec.feature",
+          "nondeterministic_items": []
+        },
+        {
+          "id": "05-compliance",
+          "name": "Compliance checklists and gap analysis",
+          "item_prefix": "05-",
+          "spec": "docs/plan/05-compliance/spec.feature",
+          "nondeterministic_items": []
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "name": "Knowledge Graph",
+      "description": "Stateless read-only RDF projection of the record, SHACL gate shapes, read-only SPARQL endpoint, Graph Explorer export, and 4-tool read-only MCP server.",
+      "components": [
+        {
+          "id": "06-graph",
+          "name": "Knowledge graph and read-only query surfaces",
+          "item_prefix": "06-",
+          "spec": "docs/plan/06-graph/spec.feature",
+          "nondeterministic_items": []
+        }
+      ]
+    },
+    {
+      "id": "publishing",
+      "name": "Documents",
+      "description": "Controlled regulatory documents rendered from templates and generated record data: traceability matrices, DMR index, verification report PDF, and user manual (IFU-001).",
+      "components": [
+        {
+          "id": "07-publishing",
+          "name": "Document rendering and verification reporting",
+          "item_prefix": "07-",
+          "spec": "docs/plan/07-publishing/spec.feature",
+          "nondeterministic_items": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "loyly.grading-panel-plan.v1",
+  "project": "rdm",
+  "feature": "RDM full regulatory design-control suite (Slices 01-07, 44 requirements)",
+  "checks": [
+    {
+      "id": "acceptance-all-contexts",
+      "source": "raw-grader",
+      "role": "scored",
+      "tool": "pytest + Allure / black-box grader",
+      "technique": "acceptance",
+      "items": [
+        "01-001", "01-002", "01-003", "01-004", "01-005",
+        "02-001", "02-002", "02-003",
+        "03-001", "03-002", "03-003",
+        "04-001", "04-002", "04-003", "04-004",
+        "05-001", "05-002", "05-003", "05-004",
+        "06-001", "06-002", "06-003", "06-009", "06-004", "06-010", "06-005", "06-006",
+        "06-007", "06-008", "06-012", "06-011", "06-013", "06-014", "06-015", "06-016",
+        "07-001", "07-002", "07-003", "07-004", "07-005", "07-006", "07-007", "07-008", "07-009"
+      ],
+      "criterion": "Independent execution of every stamped Gherkin scenario across all 7 bounded contexts (01-specification through 07-publishing) emits passing Allure results carrying matching @item-NN-SSS tags and zero failures.",
+      "failure": "Any of the 44 stamped scenarios fails, is skipped, is unreached, or lacks matching Allure tag evidence.",
+      "target_runtime": "docker-container"
+    },
+    {
+      "id": "release-gate-and-shacl-parity",
+      "source": "specialist",
+      "role": "corroborating",
+      "tool": "rdm story release-gate + rdm graph validate",
+      "technique": "formal-validation",
+      "items": ["04-001", "06-004", "06-008", "06-010"],
+      "criterion": "Both the imperative release gate and SHACL graph validation pass with zero violations over RDM's own DHF, executed Allure results, and Part 11 / CSV checklists.",
+      "failure": "Either gate reports an unverified requirement, malformed risk/policy finding, missing checklist reference, or parity disagreement.",
+      "target_runtime": "docker-container"
+    },
+    {
+      "id": "readonly-sparql-and-mcp-boundary",
+      "source": "specialist",
+      "role": "corroborating",
+      "tool": "harness/probe.sh + MCP read-only check",
+      "technique": "security-boundary",
+      "items": ["06-002", "06-006", "06-007"],
+      "criterion": "Live HTTP SPARQL endpoint and MCP agent server answer read-only queries over the full projected record while refusing SPARQL Update (403) and federated SERVICE calls with zero record mutations.",
+      "failure": "Any update or federated SERVICE query succeeds, mutates state, or returns an unexpected status.",
+      "target_runtime": "docker-container"
+    },
+    {
+      "id": "architecture-and-static-health",
+      "source": "specialist",
+      "role": "corroborating",
+      "tool": "ruff + dependency_rule_test",
+      "technique": "lint",
+      "items": ["06-015"],
+      "criterion": "Ruff passes with zero warnings and tests/dependency_rule_test.py proves every module under rdm/ belongs to a declared bounded context and obeys the acyclic layer DAG.",
+      "failure": "Any lint warning, unowned module under rdm/, or upward/cross-layer import is detected.",
+      "target_runtime": "docker-container"
+    }
+  ]
+}
