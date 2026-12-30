@@ -47,3 +47,12 @@ Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.gith
   - The scaffolded `reference.docx` **MUST** be a valid non-empty OOXML `.docx` ZIP archive (never 0 bytes), generated offline via `java.util.zip.ZipOutputStream` (or `pandoc`) with valid `[Content_Types].xml`, `_rels/.rels`, and `word/document.xml`.
 - **RDF/MCP `rdm:source` formatting (`01-001`, `01-006`, `06-001`)**: Never append `:line` a second time when `source` already carries a `:line` suffix (emit `path:5`, never `path:5:5`).
 - **Event-model keyword matching (`01-005`)**: Match command `:produces` keywords against event-storm `:id` keywords by unqualified `(name kw)` as well as exact keyword equality (so `:desk/checklist-derived` matches `:checklist-derived`).
+
+## 5. Cycle 04 → Cycle 05 Refinements (`evidence-report` & SPARQL Polish)
+
+- **`rdm story evidence-report` (`07-009`)**:
+  - Every failed or broken run in the rendered Typst PDF **MUST** display both `statusDetails.message` AND `statusDetails.trace` (verbatim, safely Typst-escaped), verified via `pdftotext` in acceptance tests.
+  - Suppress both synthetic (`"captured output"`, `"requirement copy"`) and standard Allure capture attachment names (`"stdout"`, `"stderr"`, `"log"`, `"Captured stdout call"`, `"Captured stderr call"`, `"Captured log call"`, `"requirement.feature"`) to SHA-256-only rather than inlining their text.
+- **SPARQL & Graph polish (`06-003`)**:
+  - Support `GROUP BY`, `COUNT(...)`, and `GROUP_CONCAT(...)` over both CLI `rdm graph query` and live HTTP `/sparql` (never HTTP 400).
+  - Emit `rdf:type skos:Collection` alongside `rdf:type rdm:Checklist` on projected checklists so direct `?chk a skos:Collection` queries match without requiring RDFS inference.
