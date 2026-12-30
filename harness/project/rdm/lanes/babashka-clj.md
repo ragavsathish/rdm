@@ -34,8 +34,16 @@ Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.gith
 - **`dhf/config.yml` `spec:` forms (`01-001`, `01-006`, `06-016`, `07-010`)**: Accepts all three documented forms — string path (`spec: ../.pi/plan`), map (`spec: {path: ...}`), and plain Gherkin config (`spec: {features: [...], exclude: [...], id_pattern: ...}`).
 - **Universal `--help` / `-h`**: Top-level `rdm`, `rdm <command>`, `rdm story <subcommand>`, and `rdm graph <subcommand>` all accept `--help` / `-h` and exit `0` with concise usage.
 - **Template, bundle, explorer & renderer hygiene**:
-  - `invert_dependencies`: supports both 1-arg (`items | invert_dependencies`) and 2-arg (`items | invert_dependencies("depends_on")`) forms without throwing unhandled exceptions.
-  - `rdm story evidence-bundle`: copies only executed Allure result JSONs, containers, and attachments referenced by those results (never unreferenced stray files).
+  - `invert_dependencies`: supports 1-arg (`items | invert_dependencies`), 2-arg (`items | invert_dependencies("depends_on")`), and 3-arg (`items | invert_dependencies("deps", "code")` for custom id field, default `"id"`) without throwing unhandled exceptions.
+  - `rdm story evidence-bundle`: copies executed Allure result JSONs, containers, and attachments referenced by results, steps, and container `befores`/`afters` fixtures (never unreferenced stray files).
   - `rdm graph explorer-file`: defaults `connection.url` to `http://localhost:7878/sparql` and derives `connection.name` consistently from the project name.
   - `rdm story evidence-report`: resolves external `typst` strictly via `PATH` (no hardcoded `/opt/homebrew/bin/typst` fallback when absent from `PATH`), reporting missing-renderer cleanly.
   - `rdm.evidence.runner`: reads requirement tags from `:rdm/tags`, `:rdm/item`, `:tag`, `:tags`, or `:allure/tags` var metadata.
+
+## 4. Cycle 03 → Cycle 04 Refinements (`rdm init` & Spec/Graph Polish)
+
+- **`rdm init [-o DIR]` (`01-002`)**:
+  - The scaffolded `<target>/config.yml` **MUST** include `spec: .pi/plan` so reading the initialized project with `--dhf <target>` (or `--dhf .` inside `<target>`) immediately discovers `<target>/.pi/plan/01-core -> ../spec/core` and resolves the user need `core/desk` (surface `Desk`, 0 requirements yet).
+  - The scaffolded `reference.docx` **MUST** be a valid non-empty OOXML `.docx` ZIP archive (never 0 bytes), generated offline via `java.util.zip.ZipOutputStream` (or `pandoc`) with valid `[Content_Types].xml`, `_rels/.rels`, and `word/document.xml`.
+- **RDF/MCP `rdm:source` formatting (`01-001`, `01-006`, `06-001`)**: Never append `:line` a second time when `source` already carries a `:line` suffix (emit `path:5`, never `path:5:5`).
+- **Event-model keyword matching (`01-005`)**: Match command `:produces` keywords against event-storm `:id` keywords by unqualified `(name kw)` as well as exact keyword equality (so `:desk/checklist-derived` matches `:checklist-derived`).
