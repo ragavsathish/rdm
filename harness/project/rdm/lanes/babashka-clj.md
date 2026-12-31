@@ -100,3 +100,12 @@ Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.gith
   - `05-005` tailoring profiles accept both `clause:` and `clause_key:` on `exclusions` entries.
   - `07-009` Typst verification report disables smartquotes (`#set smartquote(enabled: false)`) so ASCII `"` in failure messages and stack traces renders verbatim.
   - `07-004` `rdm collect` strips only `min(marker-col, leading-spaces-of-line)` so column-0 body lines under an indented `# RDOC` marker are never truncated.
+
+## 8. Cycle 08 → Cycle 09 Refinements (Strict Cross-Model Codex Edge Cases)
+
+- **`01-001` Skipped slices surfaced:** Emit skipped `planned` / `backlog` slice names and statuses in CLI `verify` / `release-gate` / `graph build` output and `:skipped_slices` in `verification.yml`.
+- **`02-004` Single finding on probability-only residual:** When a risk has probability without severity (unknown severity), emit **one** risk finding for that residual defect (never duplicate findings).
+- **`03-004` Orphan / mistyped tag warnings:** Warn explicitly naming each unrecognized/mistyped requirement tag and test run (while passing release if all declared requirements pass).
+- **`04-004` Phased adoption with gates off:** In `rdm adopt`, set `acceptance-tests: false`, `release-gate: false`, and `graph-validate: false` in the starter `.github/workflows/design-controls.yml` (and in `gates.yml` / `actions/gates/action.yml` verification, confirm no gate runs when `release-gate` is off and no results exist).
+- **`07-002` Scenario card need chips:** Render `"need <NeedTitle>"` coverage tags on `gherkin` scenario cards by mapping each scenario's requirement ID through `verification.yml`'s user-need groups alongside `@allium-*` chips.
+- **`07-009` Corrupt byte-readable result files:** Keep byte-readable corrupt `*-result.json` files (non-symlinks) in the evidence bundle and hash them into the verification report's every-result-file SHA-256 appendix while still listing them as unreadable in anomalies/manifest.
