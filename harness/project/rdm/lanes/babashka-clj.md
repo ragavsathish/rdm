@@ -90,3 +90,13 @@ Concrete CLI and platform contracts derived from `docs/reference/cli.md`, `.gith
 - **Git Multi-Commit Branch Merge Landing (`06-011`)**:
   - `rdm.kernel.git/landing-info` **MUST** resolve the landing merge commit on the default branch for ANY commit on a merged feature branch — even when the feature branch has additional commits after the document edit before `git merge --no-ff`!
   - Algorithm: compute `first-parent-set` = `git rev-list --first-parent HEAD` and `ancestry-path` = `git rev-list --ancestry-path --reverse <commit>..HEAD`; if `<commit>` is already in `first-parent-set`, it landed directly (`<commit>`), else the landing commit is the **first** SHA in `ancestry-path` that is a member of `first-parent-set` (NEVER inspect only direct merge second-parent `M^2`!). Test explicitly with a multi-commit feature branch in both `core_test.clj` and `graph_test.clj`.
+
+## 7. Cycle 06 → Cycle 07 Refinements (`explorer-file` Subtree Pruning & Polish)
+
+- **Graph Explorer `--exclude` Cascade (`06-005`)**:
+  - When excluding classes (e.g., `--exclude TestRun`), cascade removal transitively to **all** dependent subtrees hanging exclusively from excluded nodes (e.g., outer `TestStep` → nested child `TestStep`s → step `Attachment`s → `TestParameter`s). Never rely on single-pass `degree == 0` pruning, which leaves mutually connected nested subtrees as disconnected floating islands!
+  - Algorithm: track excluded node IDs `E`; iteratively add any node `v` whose **all** incoming parent edges (e.g. `rdm:step`, `rdm:attachment`, `rdm:parameter` or any edge whose source is in `E`) come solely from `E` (or prune connected components containing only dependent classes with zero edges to kept non-dependent nodes) until fixpoint. Explicitly test nested child `TestStep`s + step `Attachment` under `--exclude TestRun` in `graph_test.clj`!
+- **Option 2 & Publishing Polish**:
+  - `05-005` tailoring profiles accept both `clause:` and `clause_key:` on `exclusions` entries.
+  - `07-009` Typst verification report disables smartquotes (`#set smartquote(enabled: false)`) so ASCII `"` in failure messages and stack traces renders verbatim.
+  - `07-004` `rdm collect` strips only `min(marker-col, leading-spaces-of-line)` so column-0 body lines under an indented `# RDOC` marker are never truncated.
