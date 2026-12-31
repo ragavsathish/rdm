@@ -5,9 +5,9 @@ context, each a slice of `../plan/` (`NN-<context>` links here).
 
 | Slice | Context | Needs (event-model screens) |
 |---|---|---|
-| 01 | `specification/` | scaffold-project, adopt-repository, validation-visible |
+| 01 | `specification/` | read-specification, scaffold-project, adopt-repository, validation-visible |
 | 02 | `risk/` | risk-register |
-| 03 | `test_evidence/` | (none: its requirements serve release's trace-verification) |
+| 03 | `test_evidence/` | collect-evidence |
 | 04 | `release/` | release-blocked, trace-verification, release-evidence |
 | 05 | `compliance/` | gap-analysis |
 | 06 | `graph/` | explore-graph, agent-reads-record |

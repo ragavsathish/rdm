@@ -1,0 +1,307 @@
+{
+ "items": [
+  {
+   "id": "01-001",
+   "name": "Every tagged scenario in a structured slice plan is read in order and never dropped quietly",
+   "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
+   "source": "docs/plan/01-specification/spec.feature:14"
+  },
+  {
+   "id": "01-006",
+   "name": "Plain Gherkin feature trees are discovered by convention or configured globs, exclusions, and id patterns",
+   "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
+   "source": "docs/plan/01-specification/spec.feature:32"
+  },
+  {
+   "id": "01-002",
+   "name": "rdm init scaffolds a project that builds offline, and refuses a directory that exists",
+   "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
+   "source": "docs/plan/01-specification/spec.feature:49"
+  },
+  {
+   "id": "01-003",
+   "name": "rdm adopt lays down the DHF skeleton and the CI gates, skipping what exists",
+   "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
+   "source": "docs/plan/01-specification/spec.feature:64"
+  },
+  {
+   "id": "01-004",
+   "name": "The release gate warns of each user need without an approved validation record",
+   "rule": "Validation is made by a person, and a user need without it shows at release",
+   "source": "docs/plan/01-specification/spec.feature:87"
+  },
+  {
+   "id": "01-005",
+   "name": "A need is a Feature by default, or an event-model screen with its Allium surfaces and storm events",
+   "rule": "The user needs come from the source the spec's configuration names",
+   "source": "docs/plan/01-specification/spec.feature:102"
+  },
+  {
+   "id": "02-001",
+   "name": "Every field of a risk is read, and its levels come only from the declared risk policy",
+   "rule": "The register is read from kind: risk frontmatter and evaluated only against a declared policy",
+   "source": "docs/plan/02-risk/spec.feature:15"
+  },
+  {
+   "id": "02-002",
+   "name": "A malformed risk register, missing policy, duplicate identity, or incomplete hazard chain blocks release",
+   "rule": "The release gate blocks a register it cannot evaluate as written",
+   "source": "docs/plan/02-risk/spec.feature:42"
+  },
+  {
+   "id": "02-004",
+   "name": "Invalid risk categories, STRIDE links, undeclared controls, or policy-contradicting scores block release",
+   "rule": "The release gate blocks a register it cannot evaluate as written",
+   "source": "docs/plan/02-risk/spec.feature:74"
+  },
+  {
+   "id": "02-003",
+   "name": "An unevaluated, unacceptable or unaccepted residual blocks release; a proposed rating only warns",
+   "rule": "A risk is released only with an evaluated, acceptable or accepted residual and a known status",
+   "source": "docs/plan/02-risk/spec.feature:102"
+  },
+  {
+   "id": "03-001",
+   "name": "An unreadable, corrupt, symlinked, or malformed result blocks release and fails verify",
+   "rule": "A result RDM cannot read is never counted as a pass",
+   "source": "docs/plan/03-test_evidence/spec.feature:14"
+  },
+  {
+   "id": "03-004",
+   "name": "A failed or broken inner verification step fails its run, and mistyped requirement tags raise orphan warnings",
+   "rule": "A result RDM cannot read is never counted as a pass",
+   "source": "docs/plan/03-test_evidence/spec.feature:42"
+  },
+  {
+   "id": "03-002",
+   "name": "The test-runner plugin labels each run of a claiming test with the commit under test",
+   "rule": "A run that claims a requirement carries the commit it tested",
+   "source": "docs/plan/03-test_evidence/spec.feature:56"
+  },
+  {
+   "id": "03-003",
+   "name": "executor.json and environment.properties name the executor and the runtime environment",
+   "rule": "The results of an acceptance run record who ran it and where",
+   "source": "docs/plan/03-test_evidence/spec.feature:72"
+  },
+  {
+   "id": "04-001",
+   "name": "The release gate passes only when every requirement has a passing run and none fails",
+   "rule": "A release is blocked until the spec is read whole and every requirement has a passing run",
+   "source": "docs/plan/04-release/spec.feature:15"
+  },
+  {
+   "id": "04-002",
+   "name": "Verified, failed and untested come from the runs that carry each requirement's id",
+   "rule": "Each requirement's status is reconciled from the tag labels of executed Allure results",
+   "source": "docs/plan/04-release/spec.feature:43"
+  },
+  {
+   "id": "04-003",
+   "name": "The evidence bundle holds the verification data, the rendered matrix, the report and the results",
+   "rule": "A release's evidence is retained as one bundle, generated from the record, never mixed with an earlier one",
+   "source": "docs/plan/04-release/spec.feature:61"
+  },
+  {
+   "id": "04-004",
+   "name": "Reusable CI automation runs RDM's gates at the exact revision the caller pins",
+   "rule": "RDM's gates can be reused in another repository's CI, pinned to one RDM revision",
+   "source": "docs/plan/04-release/spec.feature:83"
+  },
+  {
+   "id": "05-001",
+   "name": "Gap analysis names each missing reference and exits non-zero when one is missing or nothing was checked",
+   "rule": "A document set has a gap for every checklist key no document references",
+   "source": "docs/plan/05-compliance/spec.feature:13"
+  },
+  {
+   "id": "05-002",
+   "name": "The built-in checklists are listed by name, hold unique keys and resolve their includes",
+   "rule": "RDM ships composable checklists for the applicable standards",
+   "source": "docs/plan/05-compliance/spec.feature:37"
+  },
+  {
+   "id": "05-003",
+   "name": "The coverage report gives each checklist's total, missing, covered and percent",
+   "rule": "Coverage of a document set is tabulated per checklist",
+   "source": "docs/plan/05-compliance/spec.feature:56"
+  },
+  {
+   "id": "05-004",
+   "name": "RDM's own document-control statement passes the built-in Part 11 checklist, and fails without a control",
+   "rule": "RDM keeps its own record under the 21 CFR Part 11 checklist it ships",
+   "source": "docs/plan/05-compliance/spec.feature:71"
+  },
+  {
+   "id": "05-005",
+   "name": "A checklist profile excludes clauses only with documented rationale, binds parameters, and discloses tailored exclusions",
+   "rule": "A checklist may be tailored by a declarative profile that binds parameters and excludes clauses only with rationale",
+   "source": "docs/plan/05-compliance/spec.feature:84"
+  },
+  {
+   "id": "05-006",
+   "name": "Document structure validation checks required frontmatter fields and ATX headings while ignoring fenced code blocks",
+   "rule": "Controlled documents conform to declarative structure rules for required frontmatter and required headings",
+   "source": "docs/plan/05-compliance/spec.feature:103"
+  },
+  {
+   "id": "06-001",
+   "name": "A committed record becomes a dataset of named graphs, byte-identical while the record is unchanged",
+   "rule": "The record is projected into one named graph per source, deterministically",
+   "source": "docs/plan/06-graph/spec.feature:12"
+  },
+  {
+   "id": "06-002",
+   "name": "The store is replaced on each build, queried with SPARQL and served read-only",
+   "rule": "The projection is stored, queried and served read-only",
+   "source": "docs/plan/06-graph/spec.feature:32"
+  },
+  {
+   "id": "06-003",
+   "name": "A text checklist, a built-in one and an RDF one become SKOS collections of clauses",
+   "rule": "Checklists join the graph as data",
+   "source": "docs/plan/06-graph/spec.feature:53"
+  },
+  {
+   "id": "06-009",
+   "name": "A document's reference tags link it to the clauses rdm gap would match",
+   "rule": "Checklists join the graph as data",
+   "source": "docs/plan/06-graph/spec.feature:64"
+  },
+  {
+   "id": "06-004",
+   "name": "The shapes block exactly what the release gate blocks, each finding on its node",
+   "rule": "The gate rules hold over the graph as SHACL shapes",
+   "source": "docs/plan/06-graph/spec.feature:75"
+  },
+  {
+   "id": "06-010",
+   "name": "rdm graph validate reports each result and exits on a violation",
+   "rule": "The gate rules hold over the graph as SHACL shapes",
+   "source": "docs/plan/06-graph/spec.feature:98"
+  },
+  {
+   "id": "06-005",
+   "name": "The whole record is exported as a visual graph-explorer file, omitting requested classes",
+   "rule": "The graph can be exported as a standalone file for visual graph explorers",
+   "source": "docs/plan/06-graph/spec.feature:112"
+  },
+  {
+   "id": "06-006",
+   "name": "The agent server answers schema, query, trace and validate from the current record",
+   "rule": "An agent reads the record through four read-only tools",
+   "source": "docs/plan/06-graph/spec.feature:129"
+  },
+  {
+   "id": "06-007",
+   "name": "The agent server cannot change the record or reach the network",
+   "rule": "An agent reads the record through four read-only tools",
+   "source": "docs/plan/06-graph/spec.feature:144"
+  },
+  {
+   "id": "06-008",
+   "name": "Each risk's facts are in the risks graph, and the shapes block the risks the gate blocks",
+   "rule": "Risks are in the graph, with shapes that block what the release gate blocks",
+   "source": "docs/plan/06-graph/spec.feature:162"
+  },
+  {
+   "id": "06-012",
+   "name": "A risk links to the document of the policy it was evaluated against",
+   "rule": "Risks are in the graph, with shapes that block what the release gate blocks",
+   "source": "docs/plan/06-graph/spec.feature:179"
+  },
+  {
+   "id": "06-011",
+   "name": "A document's latest change is recorded with the commit that landed it on the default branch",
+   "rule": "Each controlled document carries who landed its latest change",
+   "source": "docs/plan/06-graph/spec.feature:190"
+  },
+  {
+   "id": "06-013",
+   "name": "A run's steps and attachments are in the graph and in trace",
+   "rule": "A run carries what it recorded, and nothing the record already holds",
+   "source": "docs/plan/06-graph/spec.feature:207"
+  },
+  {
+   "id": "06-014",
+   "name": "A result is projected in full, but not what claims nothing about design controls",
+   "rule": "A run carries what it recorded, and nothing the record already holds",
+   "source": "docs/plan/06-graph/spec.feature:217"
+  },
+  {
+   "id": "06-015",
+   "name": "Contexts link to the documents that declare them, and documents to the ones they reference",
+   "rule": "Bounded contexts and documents link to each other from the record",
+   "source": "docs/plan/06-graph/spec.feature:229"
+  },
+  {
+   "id": "06-016",
+   "name": "Each run links to the commit it tested, and a run of another commit than the product's is stale",
+   "rule": "Evidence is tied to the version of the product it tested",
+   "source": "docs/plan/06-graph/spec.feature:244"
+  },
+  {
+   "id": "07-001",
+   "name": "rdm render fills a Markdown template from data files, each under its file name",
+   "rule": "A document is a Markdown template rendered against the data files supplied, never against a value they lack",
+   "source": "docs/plan/07-publishing/spec.feature:15"
+  },
+  {
+   "id": "07-002",
+   "name": "Traceability template helpers invert dependencies, join tables, shift headings, include globs, and lay out scenarios",
+   "rule": "Templates have the filters a traceability table needs",
+   "source": "docs/plan/07-publishing/spec.feature:30"
+  },
+  {
+   "id": "07-003",
+   "name": "Sections are numbered, a second render gets the first's words, and auditor-only notes are removed",
+   "rule": "Rendered Markdown is post-processed: numbered, given its own words, and stripped of auditor-only notes",
+   "source": "docs/plan/07-publishing/spec.feature:53"
+  },
+  {
+   "id": "07-004",
+   "name": "The lines between RDOC and ENDRDOC are a snippet under its key",
+   "rule": "Code snippets are extracted from source files for inclusion in documents",
+   "source": "docs/plan/07-publishing/spec.feature:72"
+  },
+  {
+   "id": "07-005",
+   "name": "IFU-001 lists the manual's pages in the reading order of instructions for use, behind a cover",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:86"
+  },
+  {
+   "id": "07-006",
+   "name": "The manual is published once per release tag and once for the development version",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:101"
+  },
+  {
+   "id": "07-007",
+   "name": "The manual's \"Limits and risks\" chapter discloses every risk of the register by its id",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:111"
+  },
+  {
+   "id": "07-008",
+   "name": "The DMR index has one entry per controlled document, from its frontmatter",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:121"
+  },
+  {
+   "id": "07-009",
+   "name": "The verification report shows a reviewer who did not run the tests what was verified",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:135"
+  },
+  {
+   "id": "07-010",
+   "name": "When the spec lives in a separate repository, the verification report names both commits and evaluates runs against the product commit",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:158"
+  }
+ ],
+ "counts": {
+  "total": 50
+ }
+}

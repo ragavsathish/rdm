@@ -115,6 +115,10 @@ surface ReleaseGateDesk {
 
     provides:
         ReleaseGate(manager, dhf, results)
+
+    @guarantee GatesReusableInCi
+        -- RDM's gates run in an adopted repository's CI from RDM's reusable automation,
+        -- pinned to the exact RDM revision the caller names.
 }
 
 -- Each requirement's verification status is traceable from executed test results.
@@ -124,39 +128,14 @@ surface TraceVerification {
 
     provides:
         Verify(author, dhf, results)
-
-    @guarantee SpecNeedsReadFromTheirSource
-        -- The user needs come from the source the spec's configuration names (each
-        -- Feature by default, or an adapter's richer model) and each requirement
-        -- addresses the needs that source links it to.
-
-    @guarantee UnreadableResultNeverPasses
-        -- A result RDM cannot read is never counted as a pass: it blocks release and
-        -- is named; a run whose step failed or broke has failed.
-
-    @guarantee RunLabelledWithTheCommitUnderTest
-        -- A run that claims a requirement carries the commit it tested, and a mark
-        -- when the working tree had uncommitted changes.
-
-    @guarantee RunRecordsWhoRanItAndWhere
-        -- The results of an acceptance run record its executor and its environment.
 }
 
 -- A release's evidence (verification data, traceability matrix, verification report)
--- and the device-master-record index can be produced as retained, generated artifacts
--- from the record.
+-- can be retained as an immutable bundle generated from the record.
 surface ReleaseEvidence {
     facing manager: ReleaseManager
     context spec: Spec
 
     provides:
         EvidenceBundle(manager, dhf, results, output)
-
-    @guarantee DmrIndexFromFrontmatter
-        -- The device-master-record index lists every controlled document from its own
-        -- frontmatter.
-
-    @guarantee VerificationReportForAReviewer
-        -- The verification report shows someone who did not run the tests what was
-        -- tested, where, by whom, and whether the evidence is release-grade.
 }

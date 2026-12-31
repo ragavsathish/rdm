@@ -82,6 +82,7 @@ markdown_extensions:
 exclude_docs: |
   _hooks/
   research/
+  plan/
 
 hooks:
   - docs/_hooks/traceability.py

@@ -10,34 +10,18 @@
 # `rdm gap`); sh:Warning = worth a look, never blocking.
 # Teams add their own rules as more shape files: `rdm graph validate --shapes`.
 
-# --- Release gate -----------------------------------------------------------
+# --- Release gate (single declarative rule source, zero dual-engine drift) --
+# Every blocking release-gate finding (record, requirement, user need, risk) is
+# evaluated once in rdm/release/gate.py + rdm/risk/register.py and projected onto
+# its focus node as rdm:finding so SHACL and `rdm story release-gate` agree by
+# construction (item-06-004, item-06-008).
 
-rdm:UserNeedAddressedShape a sh:NodeShape ;
-    sh:targetClass rdm:UserNeed ;
+rdm:GateFindingShape a sh:NodeShape ;
+    sh:targetClass rdm:Record, rdm:Risk, rdm:Requirement, rdm:UserNeed ;
     sh:sparql [
         a sh:SPARQLConstraint ; sh:prefixes rdm: ;
-        sh:message "user need is addressed by no requirement" ;
-        sh:select """SELECT $this WHERE {
-            FILTER NOT EXISTS { ?r a rdm:Requirement ; rdm:addresses $this } }""" ;
-    ] .
-
-rdm:RequirementVerifiedShape a sh:NodeShape ;
-    sh:targetClass rdm:Requirement ;
-    # At least one passing run...
-    sh:property [
-        sh:path [ sh:inversePath rdm:exercises ] ;
-        sh:qualifiedValueShape [ sh:property [ sh:path rdm:status ; sh:hasValue "passed" ] ] ;
-        sh:qualifiedMinCount 1 ;
-        sh:severity sh:Violation ;
-        sh:message "requirement is not verified by any passing test run" ;
-    ] ;
-    # ...and no failed or broken one.
-    sh:property [
-        sh:path [ sh:inversePath rdm:exercises ] ;
-        sh:qualifiedValueShape [ sh:property [ sh:path rdm:status ; sh:in ( "failed" "broken" ) ] ] ;
-        sh:qualifiedMaxCount 0 ;
-        sh:severity sh:Violation ;
-        sh:message "requirement has a failed or broken test run" ;
+        sh:message "{?finding}" ;
+        sh:select """SELECT $this ?finding WHERE { $this rdm:finding ?finding }""" ;
     ] .
 
 # --- Gap analysis (rdm gap) -------------------------------------------------
@@ -82,22 +66,6 @@ rdm:RunClaimShape a sh:NodeShape ;
         sh:select """SELECT $this ?claim WHERE {
             $this rdm:exercises ?r . FILTER NOT EXISTS { ?r a rdm:Requirement }
             BIND (REPLACE(STR(?r), "^.*/", "") AS ?claim) }""" ;
-    ] .
-
-# The risk register's release rules (item-02-002, item-06-008): the same risks the
-# release gate blocks. The residual decision is computed by the gate's own
-# function (rdm/risk/register.py), so the two cannot drift.
-rdm:RiskShape a sh:NodeShape ;
-    # The risk rules are written once, in rdm/risk/register.py; the projection
-    # carries the release gate's findings on each risk (item-06-008), and on the
-    # record those about the record as a whole (item-06-004: no spec, no
-    # requirement, an unstamped scenario, an unreadable result), so the shapes block
-    # exactly what the gate blocks.
-    sh:targetClass rdm:Risk, rdm:Record ;
-    sh:sparql [
-        a sh:SPARQLConstraint ; sh:prefixes rdm: ;
-        sh:message "{?finding}" ;
-        sh:select """SELECT $this ?finding WHERE { $this rdm:finding ?finding }""" ;
     ] .
 
 # A requirement id tagged on more than one scenario.

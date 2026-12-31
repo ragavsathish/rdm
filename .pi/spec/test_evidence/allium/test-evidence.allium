@@ -1,11 +1,9 @@
 -- allium: 3
 -- .pi/spec/test_evidence/allium/test-evidence.allium
 --
--- Scope: the test evidence context: executed Allure results read as test runs, and what
--- an acceptance run records about itself (rdm.pytest_plugin). This context is home to no
--- need and declares no surface: its requirements address release/trace-verification
--- through guarantees declared on release's TraceVerification surface
--- (../../release/allium/release.allium).
+-- Scope: the test evidence context: executed test results read as test runs,
+-- commit/worktree labelling, and executor/environment provenance. Owns its own
+-- CollectTestEvidence surface (zero cross-context Allium leaks).
 
 ------------------------------------------------------------
 -- External Entities
@@ -13,6 +11,9 @@
 
 -- The spec RDM reads (specification): the ids a run may claim.
 external entity Spec {}
+
+-- The automated runner or operator executing acceptance tests.
+external entity TestRunnerAccount {}
 
 -- The repository whose commit a run tested.
 external entity Repository {}
@@ -93,4 +94,39 @@ rule RecordRunEnvironment {
     ensures:
         Executor.created(name: ci_or_local(), build_name: build_name(), build_url: build_url())
         RunEnvironmentRecorded(results: results)
+}
+
+------------------------------------------------------------
+-- Actor Declarations
+------------------------------------------------------------
+
+actor TestRunner {
+    identified_by: TestRunnerAccount where true
+}
+
+------------------------------------------------------------
+-- Surfaces
+------------------------------------------------------------
+
+-- Automated test executions emit tamper-evident, unreadable-safe test runs carrying
+-- the commit under test, executor identity, and runtime environment.
+surface CollectTestEvidence {
+    facing runner: TestRunner
+    context run: TestRun
+
+    provides:
+        ReadAllureResult(file)
+        LabelRun(run, repository)
+        RecordRunEnvironment(results, repository)
+
+    @guarantee UnreadableResultNeverPasses
+        -- A result RDM cannot read is never counted as a pass: it blocks release and
+        -- is named; a run whose step failed or broke has failed.
+
+    @guarantee RunLabelledWithTheCommitUnderTest
+        -- A run that claims a requirement carries the commit it tested, and a mark
+        -- when the working tree had uncommitted changes.
+
+    @guarantee RunRecordsWhoRanItAndWhere
+        -- The results of an acceptance run record its executor and its environment.
 }

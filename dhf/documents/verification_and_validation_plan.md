@@ -48,6 +48,8 @@ counts once it is verified and its risk's residual is acceptable.
 | User need | Summative (record of truth) | Formative (supporting) |
 |-----------|-----------------------------|------------------------|
 | `publishing/compile-dhf`; `release/release-blocked`; `release/trace-verification` | maintainer review that the compiled DHF, gates, and traceability meet the documented intent | dogfooding: RDM compiles its own DHF (this file set) |
+| `specification/read-specification` | maintainer review that RDM reads stamped Gherkin specifications and structured user needs whole without silently dropping scenarios | dogfooding: RDM reads its own `.pi/spec/` and plain Gherkin specs |
+| `test_evidence/collect-evidence` | maintainer review that executed test results are read fail-closed with commit, executor, and environment provenance | dogfooding: RDM's own acceptance runs carry commit and executor provenance |
 | `specification/validation-visible` | maintainer review that the release gate names every user need without an approved validation record | dogfooding: RDM's own release gate warns on its unvalidated needs |
 | `compliance/gap-analysis` | maintainer review that gap analysis flags real missing standard references against shipped checklists | dogfooding: `rdm gap` over RDM's own released docs |
 | `specification/scaffold-project` | maintainer review that a scaffolded project builds a release and passes the relevant gap checklists | dogfooding: `fresh_release_test` builds an init'd project end-to-end |

@@ -75,3 +75,39 @@ Feature: Compliance
       Then it exits 0: the statement references every clause
       When a copy of the statement without its reference [[P11:11.10e]] is checked
       Then it exits 3: dropping one control fails the audit
+
+  Rule: A checklist may be tailored by a declarative profile that binds parameters and excludes clauses only with rationale
+
+    # compliance.allium, rule TailorProfile (requires 1 to 3), guarantee TailoredProfileAuditable
+    @allium-rule-success.TailorProfile @allium-rule-failure.TailorProfile.1 @allium-rule-failure.TailorProfile.2 @allium-rule-failure.TailorProfile.3 @allium-guarantee.TailoredProfileAuditable
+    @item-05-005
+    Scenario: A checklist profile excludes clauses only with documented rationale, binds parameters, and discloses tailored exclusions
+      Given a base checklist "base.txt" with clauses C-1 ("Retain records for {{ retention_years }} years"), C-2 ("Audit trail"), and C-3 ("Remote transfer")
+      And a profile "tailored.yml" over "base.txt" binding parameter retention_years to "7" and excluding C-3 with rationale "Offline tool; no remote transfer"
+      When the regulatory author runs rdm gap tailored.yml over a document referencing [[C-1]] and [[C-2]]
+      Then it exits 0, does not report C-3 as a gap, binds C-1's parameter to "7", and names C-3 as tailored with its rationale "Offline tool; no remote transfer"
+      When the regulatory author runs coverage against tailored.yml over that document
+      Then active clauses are 2, missing 0, covered 2 (100%), and the tailored exclusion C-3 with its rationale is disclosed
+      When a profile excludes C-3 with a missing or blank rationale
+      Then it is refused with exit 2, naming C-3
+      When a profile excludes an unknown clause C-99 not present in base.txt
+      Then it is refused with exit 2, naming C-99
+      When the record graph is built and validated against tailored.yml over a document referencing [[C-1]] and [[C-2]]
+      Then graph validation passes with no gap for C-3 and the graph records C-3's exclusion rationale
+
+  Rule: Controlled documents conform to declarative structure rules for required frontmatter and required headings
+
+    # compliance.allium, rule CheckDocumentStructure (requires 1 to 2), guarantee DocumentStructureGoverned
+    @allium-rule-success.CheckDocumentStructure @allium-rule-failure.CheckDocumentStructure.1 @allium-rule-failure.CheckDocumentStructure.2 @allium-guarantee.DocumentStructureGoverned
+    @item-05-006
+    Scenario: Document structure validation checks required frontmatter fields and ATX headings while ignoring fenced code blocks
+      Given structure rules for document type "sop" requiring frontmatter fields id, revision, owner and ATX headings Purpose, Scope, Procedure
+      And a controlled document "good_sop.md" of type "sop" with id SOP-1, revision 1, owner QA and real ATX headings Purpose, Scope and Procedure
+      When document structure is validated against "good_sop.md"
+      Then validation passes with exit 0
+      When a controlled document "bad_sop.md" of type "sop" with id SOP-2 and revision 1 omits owner and puts "## Procedure" only inside a fenced code block
+      Then validation fails (exit 3 in rdm gap --structure, exit 1 in rdm graph validate), naming bad_sop.md, the missing field owner, and the missing heading Procedure
+      When a controlled document declares an unknown type "mystery" absent from the structure rules
+      Then validation fails with a clear error naming mystery and the document
+      When a controlled document declares no type and no default rule applies
+      Then it passes with zero structure violations

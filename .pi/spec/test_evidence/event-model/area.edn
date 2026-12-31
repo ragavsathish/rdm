@@ -1,0 +1,10 @@
+;; .pi/spec/test_evidence/event-model/area.edn
+;; Test evidence: reading executed test results safely, labelling runs with commit under
+;; test, and recording executor/environment provenance. Allium: ../allium/test-evidence.allium.
+{:test_evidence
+ {:description "Test evidence: executed test results read safely with commit, executor, and environment provenance."
+  :screens
+  {:test_evidence/collect-evidence
+   {:description "Automated test executions emit unreadable-safe test runs carrying the commit under test, executor identity, and runtime environment."
+    :grain/allium [{:spec ".pi/spec/test_evidence/allium/test-evidence.allium" :kind :surface :name "CollectTestEvidence"}]
+    :commands #{}}}}}

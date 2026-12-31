@@ -227,11 +227,16 @@ def test_register_is_read_and_evaluated_against_the_declared_policy(tmp_path: Pa
         second.unlink()
 
 
-# The cases item-02-003 owns (the residual decision and status); the rest are item-02-002's.
+# The cases split cleanly across item-02-002 (structure/policy/identity/hazard-chain),
+# item-02-004 (classification/STRIDE/links/controls/policy-scoring), and item-02-003 (residual/status).
 RESIDUAL_CASES = {"unverified-control", "uncontrolled-unacceptable", "uncontrolled-claimed-residual",
                   "uncontrolled-unaccepted", "block-residual",
                   "unaccepted-medium", "half-accepted-high", "acceptance-not-text", "acceptance-not-words",
                   "bad-status"}
+
+SCORING_AND_LINK_CASES = {"no-category", "bad-category", "no-stride", "bad-stride", "bad-link",
+                          "unknown-severity", "unknown-probability", "mis-scored", "mis-scored-residual",
+                          "scalar-control", "undeclared-control", "no-residual", "bad-residual"}
 
 
 def _check_cases(tmp_path: Path, names) -> None:
@@ -253,10 +258,9 @@ def _check_cases(tmp_path: Path, names) -> None:
 @allure.tag("item-02-002")
 @allure.label("output", "rdm/risk/register.py")
 def test_release_gate_blocks_on_the_register_rules(tmp_path: Path) -> None:
-    """item-02-002: missing criteria, duplicate or missing ids, a broken chain or
-    branch, an undefined or mis-scored risk, an undeclared control, and
-    controls with no residual each block; a sound register passes."""
-    _check_cases(tmp_path, [n for n in CASES if n not in RESIDUAL_CASES])
+    """item-02-002: missing criteria, duplicate or missing ids, incomplete hazard
+    chains, and malformed risk document structures block; a sound register passes."""
+    _check_cases(tmp_path, [n for n in CASES if n not in RESIDUAL_CASES and n not in SCORING_AND_LINK_CASES])
 
     with verification_step("No register, no risk findings — the policy is required only when there are risks"):
         dhf = _dhf(tmp_path / "none")
@@ -319,6 +323,14 @@ def test_release_gate_blocks_on_the_register_rules(tmp_path: Path) -> None:
         _register(dhf, [_risk("RISK-N-1", severity=2, probability="Likely", residual={"probability": "Rare"})])
         gate = run_release_gate(dhf, _results(tmp_path / "numeric", BOTH_PASS))
         assert gate.passed, gate.blocking
+
+
+@allure.tag("item-02-004")
+@allure.label("output", "rdm/risk/register.py")
+def test_release_gate_blocks_on_classification_links_and_policy_scoring(tmp_path: Path) -> None:
+    """item-02-004: invalid risk categories, STRIDE links, undeclared controls,
+    and levels that contradict or fall outside the risk policy each block release."""
+    _check_cases(tmp_path, [n for n in CASES if n in SCORING_AND_LINK_CASES])
 
 
 @allure.tag("item-02-003")

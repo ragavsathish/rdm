@@ -205,16 +205,21 @@ def _executions(ds: _Dataset, results_dir: Path) -> None:
 
 
 def _record_findings(ds: _Dataset, dhf: Path, results: Path | None) -> None:
-    """What the release gate blocks about the whole record (a design control
-    not met, no requirement, a result file that cannot be read), on the
-    record's node as the gate words it, for the shapes to block (item-06-004)."""
-    from rdm.release.gate import record_findings
+    """Project all blocking release-gate policy findings (record, requirement,
+    and user need) from the single authoritative rule engine in
+    ``rdm.release.gate`` onto their graph focus nodes as ``rdm:finding`` so
+    SHACL and ``rdm story release-gate`` agree by construction (item-06-004)."""
+    from rdm.release.gate import gate_findings
 
-    findings = record_findings(dhf, results)
-    if findings:
-        record = ds.thing(_term(ds.base + "record"), rdm("Record"), ds.base.split(":")[2], "record")
-        for message in findings:
-            ds.add(record, rdm("finding"), message, "record")
+    record = None
+    for finding in gate_findings(dhf, results):
+        msg = finding.graph_message or finding.message
+        if finding.subject_kind == "record":
+            if record is None:
+                record = ds.thing(_term(ds.base + "record"), rdm("Record"), ds.base.split(":")[2], "record")
+            ds.add(record, rdm("finding"), msg, "record")
+        elif finding.subject_kind in ("requirement", "need") and finding.subject_id:
+            ds.add(ds.node(finding.subject_kind, finding.subject_id), rdm("finding"), msg, "record")
 
 
 def default_branch(root: Path) -> str | None:

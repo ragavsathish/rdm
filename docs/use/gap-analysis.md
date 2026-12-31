@@ -49,10 +49,45 @@ include 62304_2015_class_b
 QMS-1 our additional internal requirement
 ```
 
-There is no way to exclude a clause. Either reference it from a document that
-says where it is met or why it does not apply, or start from a copy: the gap
-report prints the missing clauses in checklist format, so
-`rdm gap 62304_2015_class_b > my_checklist.txt` gives you a checklist to edit.
+## Tailoring profiles (`@item-05-005`)
+
+When a standard clause does not apply to a product, do not silently edit a
+copied checklist. Write a declarative YAML tailoring profile that points to
+the base checklist, binds any `{{ param }}` values, and excludes clauses only
+with an explicit rationale:
+
+```yaml
+base: part11_document_control
+parameters:
+  retention_years: "7"
+exclusions:
+  - clause: P11:11.30
+    rationale: "Closed local system; no open-system transmission."
+```
+
+Pass the profile anywhere a checklist is accepted (`rdm gap tailored.yml …`,
+`rdm gap -c tailored.yml …`, `rdm graph build|validate --checklist tailored.yml`).
+Excluding a clause without a non-blank rationale, or naming a clause not in
+`base`, is refused with exit 2; valid exclusions are disclosed with their
+rationale in gap reports, coverage tables, and the projected RDF graph.
+
+## Controlled document structure (`@item-05-006`)
+
+To enforce required YAML frontmatter fields and required Markdown ATX headings
+per document type (ignoring headings inside fenced code blocks), declare
+`doc_types:` in `dhf/config.yml` or a standalone rules YAML file:
+
+```yaml
+doc_types:
+  sop:
+    required_frontmatter: [id, revision, owner]
+    required_headings: [Purpose, Scope, Procedure]
+```
+
+Run `rdm gap --structure rules.yml dhf/documents/*.md` (exit 0 clean, exit 3
+on violations, exit 2 on invalid rules or unknown `type`), or let
+`rdm graph validate` and `rdm story release-gate` enforce `dhf/config.yml`'s
+`doc_types:` automatically. Documents with no `type` are unaffected.
 
 ## In CI
 

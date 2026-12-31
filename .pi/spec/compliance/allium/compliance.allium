@@ -33,6 +33,28 @@ entity Clause {
     description: String
 }
 
+-- A declarative tailoring profile over a base checklist: optional parameter bindings and
+-- explicit clause exclusions, each requiring a non-empty rationale.
+entity ChecklistProfile {
+    name: String
+    base: Checklist
+    parameters: Map<String, String>
+    exclusions: List<ClauseExclusion>
+}
+
+entity ClauseExclusion {
+    clause_key: String
+    rationale: String
+}
+
+-- A declarative structure rule for a controlled document type: required frontmatter keys
+-- and required Markdown ATX headings (ignoring fenced code blocks).
+entity DocumentStructureRule {
+    doc_type: String
+    required_frontmatter: List<String>
+    required_headings: List<String>
+}
+
 ------------------------------------------------------------
 -- Rules
 ------------------------------------------------------------
@@ -59,6 +81,31 @@ rule Coverage {
     ensures: CoverageReported(checklists: checklists)
 }
 
+-- Evaluate a document set against a tailored checklist profile. Refuses silent exclusions
+-- (missing/blank rationale) and unknown clause keys; discloses excluded clauses and binds
+-- declared parameters.
+rule TailorProfile {
+    when: TailorProfile(author, profile, documents)
+    -- 1. the base checklist can be read and holds at least one clause
+    requires: readable(profile.base) and profile.base.clauses != []
+    -- 2. every exclusion names a clause present in the base checklist
+    requires: for e in profile.exclusions: e.clause_key in keys(profile.base)
+    -- 3. every exclusion carries a non-empty rationale
+    requires: for e in profile.exclusions: non_blank(e.rationale)
+    ensures: TailoredGapsReported(profile: profile, active_missing: missing(active(profile), documents), excluded: profile.exclusions)
+}
+
+-- Validate controlled documents against declarative structure rules (required frontmatter
+-- fields and required ATX headings outside fenced code blocks).
+rule CheckDocumentStructure {
+    when: CheckDocumentStructure(author, rules, documents)
+    -- 1. the rules file and every document can be read
+    requires: readable(rules) and (for d in documents: readable(d))
+    -- 2. every document declaring a type references a known document type in rules
+    requires: for d in documents: d.doc_type == null or d.doc_type in rule_types(rules)
+    ensures: DocumentStructureChecked(violations: structure_violations(rules, documents))
+}
+
 ------------------------------------------------------------
 -- Actor Declarations
 ------------------------------------------------------------
@@ -80,6 +127,8 @@ surface GapAnalysis {
     provides:
         Gap(author, checklist, documents)
         Coverage(author, checklists, documents)
+        TailorProfile(author, profile, documents)
+        CheckDocumentStructure(author, rules, documents)
 
     @guarantee BuiltInChecklistsCompose
         -- The standards' checklists ship built in, each with unique keys, and an include
@@ -88,4 +137,13 @@ surface GapAnalysis {
     @guarantee Part11ChecklistShipped
         -- A 21 CFR Part 11 document-control checklist ships built in, and RDM's own
         -- document-control statement passes gap analysis against it.
+
+    @guarantee TailoredProfileAuditable
+        -- A checklist profile binds parameters and excludes clauses only with documented
+        -- rationale, disclosing every tailored exclusion across gap analysis, coverage,
+        -- and graph projection.
+
+    @guarantee DocumentStructureGoverned
+        -- Controlled documents declaring a governed type satisfy their required
+        -- frontmatter fields and required ATX headings outside fenced code blocks.
 }

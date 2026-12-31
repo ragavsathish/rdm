@@ -77,19 +77,19 @@ Feature: Release
 
   Rule: RDM's gates can be reused in another repository's CI, pinned to one RDM revision
 
-    # ../specification/allium/scaffolding.allium, surface AdoptRepository, guarantee GatesReusableInCi
+    # release.allium, surface ReleaseGateDesk, guarantee GatesReusableInCi
     @allium-guarantee.GatesReusableInCi
     @item-04-004
-    Scenario: The reusable workflow and the gates action run RDM's gates at the revision the caller pins
-      Given the composite gates action, the reusable gates workflow and the documents action
-      When the gates action is run with the checklist part11_document_control over a record with results
+    Scenario: Reusable CI automation runs RDM's gates at the exact revision the caller pins
+      Given RDM's reusable gates action, reusable gates workflow and documents rendering action
+      When the gates automation runs with the checklist part11_document_control over a record with results
       Then it runs verify, the release gate, graph validation and the evidence bundle with the verification report, in that order
       And graph validation holds the documents to the checklists named
-      And a gate that fails fails the action
+      And a gate that fails fails the automation
       And with the release gate off and no results yet, no gate runs
-      And every rdm command the workflow and the actions run is one RDM's command line accepts
-      And the action installs RDM from its own revision, the workflow from the revision the caller pins, never from a package index
+      And every rdm command the workflow and actions run is one RDM's command line accepts
+      And the automation installs RDM from the pinned revision, never from an unpinned package index
       And the reusable workflow runs the caller's acceptance tests before the gates
-      And the documents action renders with the image of the release it is pinned to, else the latest image
+      And the documents action renders with the container image of the release it is pinned to, else the latest image
       And the workflow rdm adopt lays down calls the reusable workflow pinned to the installed RDM's version
       And RDM's own CI calls the same workflow, pinned to the commit under test

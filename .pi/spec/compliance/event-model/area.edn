@@ -7,4 +7,4 @@
   {:compliance/gap-analysis
    {:description "A regulatory author can check that documents contain the references a chosen standard's checklist requires (gap analysis)."
     :grain/allium [{:spec ".pi/spec/compliance/allium/compliance.allium" :kind :surface :name "GapAnalysis"}]
-    :commands #{:compliance/gap :compliance/coverage}}}}}
+    :commands #{:compliance/gap :compliance/coverage :compliance/tailor-profile :compliance/check-document-structure}}}}}

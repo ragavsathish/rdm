@@ -1,0 +1,388 @@
+{
+ "items": [
+  {
+   "id": "01-001",
+   "name": "Every tagged scenario in a structured slice plan is read in order and never dropped quietly",
+   "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
+   "source": "docs/plan/01-specification/spec.feature:14",
+   "verdict": "pass",
+   "evidence": "rdm story verify & rdm story release-gate on /tmp/c5-grade-a/b1/s01_001/dhf -> requirements [item-03-001 (gate, Rule 'Booting', .pi/plan/03-gate/spec.feature:6, allium rule-success.BootFresh & guarantee.Fresh), item-03-002 (gate, trimmed title 'refuses a busy seam'), item-04-001 (stamps, rule null)]; skipped-slices [{slice: 05-later, status: planned}, {slice: 06-someday, status: backlog}]; drafts.feature & notes/ ignored; gate blocked with 'Unstamped scenario \"has no stamp\" at .pi/plan/03-gate/spec.feature:14'. Two runs on grading-room/dhf produced byte-identical 24257-byte YAML matching all 48 checklist.json items in exact order."
+  },
+  {
+   "id": "01-006",
+   "name": "Plain Gherkin feature trees are discovered by convention or configured globs, exclusions, and id patterns",
+   "rule": "The spec's requirements are its Gherkin scenarios tagged with an id, read whole and never dropped quietly",
+   "source": "docs/plan/01-specification/spec.feature:32",
+   "verdict": "pass",
+   "evidence": "Default discovery on /tmp/c5-grade-a/b1/s01_006/dhf -> REQ-1 (context: alarms, feature: 'Alarms sound', rule: 'Thresholds', source: features/alarms/sound.feature:7, tags: ['smoke', 'REQ-1']) and REQ-2 (context: null, source: features/top.feature:3); release-gate reported 'Unstamped scenario \"not yet tagged\" at features/alarms/sound.feature:10'. With config.yml spec: {features: '../features/**/*.feature', exclude: 'top.feature', id: 'REQ-1'} (tested scalar & list), verify reported total: 1 with sole requirement REQ-1."
+  },
+  {
+   "id": "01-002",
+   "name": "rdm init scaffolds a project that builds offline, and refuses a directory that exists",
+   "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
+   "source": "docs/plan/01-specification/spec.feature:49",
+   "verdict": "pass",
+   "evidence": "rdm init -o /tmp/c5-grade-a/regulatory -> exit 0, printed 'Initialized RDM project in /tmp/c5-grade-a/regulatory' and '2. Run rdm gap to check compliance coverage'. Network image scan: []. zipfile.testzip() passed on reference.docx (['[Content_Types].xml', '_rels/.rels', 'word/document.xml', 'word/styles.xml']); `make` exited 0 building 4 .docx files via pandoc; `make -q` returned 0 before and 1 after `touch reference.docx`. Dockerfile installs `git+https://github.com/scope-impact/rdm.git@${RDM_REF}`. os.readlink(.pi/plan/01-core) == '../spec/core'. Both `--dhf /tmp/c5-grade-a/regulatory` (from /tmp) and `cd /tmp/c5-grade-a/regulatory && --dhf .` resolved need `core/desk` (surface `Desk`, 0 reqs). Second `rdm init -o /tmp/c5-grade-a/regulatory` -> exit 2 ('Target directory already exists')."
+  },
+  {
+   "id": "01-003",
+   "name": "rdm adopt lays down the DHF skeleton and the CI gates, skipping what exists",
+   "rule": "A project starts from one command, and an existing repository is adopted without disturbing it",
+   "source": "docs/plan/01-specification/spec.feature:64",
+   "verdict": "pass",
+   "evidence": "adopt1: exit 0, created 12 files including dhf/documents/{verification_and_validation_plan.md,traceability_matrix.md} and .github/workflows/design-controls.yml (`uses: scope-impact/rdm/.github/workflows/gates.yml@v2.0.0-alpha`, `rdm-ref: v2.0.0-alpha`, `dhf: dhf`), preserved dhf/README.md & src/app.py (`Skipped (1): dhf/README.md`), resolved need `core/desk`; re-run exited 0 (`Created (0)`). adopt2: preserved `.gitignore` ('my_build/\\n'), printed `Add these lines to .gitignore:` (6 lines), left dangling symlink `dhf/config.yml` untouched (`missing_ext exists: False`). adopt3 (existing `spec/` and `features/`): exited 0 with `.pi_exists=False`."
+  },
+  {
+   "id": "01-004",
+   "name": "The release gate warns of each user need without an approved validation record",
+   "rule": "Validation is made by a person, and a user need without it shows at release",
+   "source": "docs/plan/01-specification/spec.feature:87",
+   "verdict": "pass",
+   "evidence": "rdm story release-gate on /tmp/c5-grade-a/b1/s01_004/dhf: without dhf/validation -> exit 0, warned on Alarm and Log; with alarm-validation.json (disposition: approved, reviewer: 'maintainer (summative)') and log-validation.json (disposition: pending) -> exit 0, warned on Log only; with missing reviewer, '', '   ', ['bob'], 42, or true on Alarm -> exit 0, warned on both Alarm and Log in all 6 cases."
+  },
+  {
+   "id": "01-005",
+   "name": "A need is a Feature by default, or an event-model screen with its Allium surfaces and storm events",
+   "rule": "The user needs come from the source the spec's configuration names",
+   "source": "docs/plan/01-specification/spec.feature:102",
+   "verdict": "pass",
+   "evidence": "Plain Gherkin (01-005a): needs 'Alarms sound' (text: 'A nurse is alerted to a dangerous vital.', REQ-1) and 'Quiet hours' (REQ-2) in context alarms. Structured plan (01-005b) with `:produces #{:desk/checklist-derived}` and storm `:id :checklist-derived`: graph & verify resolved `desk/operator-desk` (text \"The operator's view: derive a checklist.\", surface Desk, facing Operator, providesRule Derive, guarantee NeverWritten, command desk/derive, stormEvent 'Checklist derived (Operator)'), omitted unlinked surface `Seam`, resolved `Report` (text 'An actor reads the report.', facing Reader), mapped item-01-001 (direct) & item-01-002 (context fallback) -> desk/operator-desk and item-02-001 -> Report. RDM's own dhf: 14 needs across 7 contexts, UNADDRESSED_NEEDS=[]."
+  },
+  {
+   "id": "02-001",
+   "name": "Every field of a risk is read, and its levels come only from the declared risk policy",
+   "rule": "The register is read from kind: risk frontmatter and evaluated only against a declared policy",
+   "source": "docs/plan/02-risk/spec.feature:15",
+   "verdict": "pass",
+   "evidence": "Without policy: read-register & graph build read RISK-A-1..3 (excluding RISK-NOT-1 from notes.md), RISK-A-1 residual-severity null & document dhf/documents/risk/risks.md, RISK-A-2 status 'proposed', all level/residual-level null. With proposed policy: RISK-A-1 High -> Medium (effective-res-sev Serious), RISK-A-2 High -> Medium (Minor x Possible), RISK-A-3 Low -> Low. Custom policy (Bad x Often, residual Seldom): RISK-GAR-1 Red -> Amber (gate exit 0). All 5 malformed policy cases exited 1 naming `documents/risk/policy.md`; two policies exited 1 with `risk_policy is declared twice: documents/risk/policy.md and documents/risk/second_policy.md`."
+  },
+  {
+   "id": "02-002",
+   "name": "A malformed risk register, missing policy, duplicate identity, or incomplete hazard chain blocks release",
+   "rule": "The release gate blocks a register it cannot evaluate as written",
+   "source": "docs/plan/02-risk/spec.feature:42",
+   "verdict": "pass",
+   "evidence": "Executed rdm story release-gate across all 19 fixtures (c202_*): sound & no-register produced 0 risk findings; policy-only & numeric-severities exited 0 (RELEASE GATE PASSED); no-policy, duplicate ('risk RISK-D-1 is declared 2 times'), no-hazard, no-situation, no-harm, untyped-parts (all 3 hazard/situation/harm findings on RISK-C-4), anonymous ('a risk in dhf/documents/risk/risks.md has no id'), malformed-policy, policy-twice, risks-a-mapping, risks-strings, risks-misspelled, no-risks, capital-kind (kind: Risk -> RISK-M-3 Block), and list-id (\"id that is not text or a number: ['RISK-I-1']\") all exited 1 with matching messages."
+  },
+  {
+   "id": "02-004",
+   "name": "Invalid risk categories, STRIDE links, undeclared controls, or policy-contradicting scores block release",
+   "rule": "The release gate blocks a register it cannot evaluate as written",
+   "source": "docs/plan/02-risk/spec.feature:74",
+   "verdict": "pass",
+   "evidence": "Executed rdm story release-gate across all 13 fixtures (c204_*): no-category, bad-category ('got ops'), no-stride, bad-stride, bad-link ('risk RISK-B-5 links RISK-NOPE-9, which is not a declared risk'), unknown-severity, unknown-probability, mis-scored ('risk RISK-S-3 records level Low; the risk policy says High'), mis-scored-residual ('risk RISK-S-4 records residual level Block; the risk policy says Low'), scalar-control (both item-01-077 and RISK-NOPE-9 findings on RISK-U-5), undeclared-control, no-residual ('risk RISK-R-1 has controls but no residual score'), and bad-residual (\"risk RISK-R-2: residual 'Serious' × 'Never' is not defined by the risk policy\") all exited 1."
+  },
+  {
+   "id": "02-003",
+   "name": "An unevaluated, unacceptable or unaccepted residual blocks release; a proposed rating only warns",
+   "rule": "A risk is released only with an evaluated, acceptable or accepted residual and a known status",
+   "source": "docs/plan/02-risk/spec.feature:102",
+   "verdict": "pass",
+   "evidence": "Executed rdm story release-gate across all 12 fixtures (c203_*): unverified-control ('risk RISK-R-6: residual not evaluated — control item-01-002 has no passing test'), uncontrolled-unacceptable (RISK-U-1 Block), uncontrolled-claimed-residual (RISK-U-4 Block despite claimed Negligible x Rare), uncontrolled-unaccepted (RISK-U-3 Medium needs acceptance), block-residual (RISK-R-3 Block), unaccepted-medium, half-accepted-high, acceptance-not-text, acceptance-not-words, and bad-status (\"unknown status 'maybe'\") all exited 1; `proposed` and `no-status` exited 0 warning on RISK-W-1 / RISK-W-3 / RISK-W-4 and policy.md while emitting nothing for approved RISK-W-2."
+  },
+  {
+   "id": "03-001",
+   "name": "An unreadable, corrupt, symlinked, or malformed result blocks release and fails verify",
+   "rule": "A result RDM cannot read is never counted as a pass",
+   "source": "docs/plan/03-test_evidence/spec.feature:14",
+   "verdict": "pass",
+   "evidence": "rdm story release-gate on /tmp/c5-grade-a/b2/s03_001: clean_pass rc=0; cut_short, json_list ('JSON root is not an object'), non_utf8, capital_status ('\"Failed\"'), no_status, null_status, labels_text, tag_list, link ('symbolic link is not allowed'), and deep_100k ('JSON nesting depth exceeds 128') all exited 1 naming b-result.json as unreadable; bom_failed exited 1 with 'Requirement item-01-001 failed'. rdm story verify with corrupt x-result.json exited 1 and recorded `unreadable: [{file: x-result.json, ...}]` in ver.yml."
+  },
+  {
+   "id": "03-004",
+   "name": "A failed or broken inner verification step fails its run, and mistyped requirement tags raise orphan warnings",
+   "rule": "A result RDM cannot read is never counted as a pass",
+   "source": "docs/plan/03-test_evidence/spec.feature:42",
+   "verdict": "pass",
+   "evidence": "rdm story release-gate on s03_004: with passing item-01-001 plus failing runs tagged Item-01-001, item_01_001, item–01-001 (U+2013), item-01-777 (and smoke) -> exit 0 with 'Allure result tag <tag> matches no requirement' for each of the four (and no warning for smoke). With status='passed' runs containing a nested failed step (item-01-001) and broken step (item-01-002) -> release-gate exited 1 ('Requirement item-01-001 failed', 'Requirement item-01-002 failed') and verify marked both requirements `status: failed`."
+  },
+  {
+   "id": "03-002",
+   "name": "The test-runner plugin labels each run of a claiming test with the commit under test",
+   "rule": "A run that claims a requirement carries the commit it tested",
+   "source": "docs/plan/03-test_evidence/spec.feature:56",
+   "verdict": "pass",
+   "evidence": "rdm.evidence.runner/run-suite! on /tmp/c5-grade-a/b2/s03_002 (:dhf-dir sw/dhf, HEAD 2fdb334c39c6d3892b536c8a71ecf7dcd9165098): clean worktree -> test_alarm (item-01-001) & test_log (item-01-002) carried commit=2fdb334c... and no worktree label; test_undeclared (item-01-099) & test_untagged carried no commit label. After uncommitted edit to test_alarm's file -> test_alarm & test_log carried commit=2fdb334c... and worktree='dirty'; test_undeclared & test_untagged still had no commit/worktree labels."
+  },
+  {
+   "id": "03-003",
+   "name": "executor.json and environment.properties name the executor and the runtime environment",
+   "rule": "The results of an acceptance run record who ran it and where",
+   "source": "docs/plan/03-test_evidence/spec.feature:72",
+   "verdict": "pass",
+   "evidence": "rdm.evidence.runner/run-suite! on s03_003: CI env -> executor.json `{name: 'GitHub Actions', type: 'github', buildOrder: 42, buildName: 'Design controls #42', buildUrl: 'https://github.com/acme/device/actions/runs/7001/attempts/2'}`, environment.properties had os/runtime/test.runner/evidence.reporter/rdm.version, `commit=8047ff57...`, `worktree=clean`, `ci.actor=octocat`, `ci.workflow=Design controls`, `ci.event=pull_request`, `ci.runner=Linux X64`, no `user=`. Local dirty -> executor.json `{name: 'local', type: 'local', buildName: 'sathish.narayanan@jarvis'}`, environment.properties had `user=sathish.narayanan`, `worktree=dirty`, no `ci.*`, beside the two *-result.json files. Outside git -> `commit=unknown` and `worktree=unknown`."
+  },
+  {
+   "id": "04-001",
+   "name": "The release gate passes only when every requirement has a passing run and none fails",
+   "rule": "A release is blocked until the spec is read whole and every requirement has a passing run",
+   "source": "docs/plan/04-release/spec.feature:15",
+   "verdict": "pass",
+   "evidence": "Tested all 11 transitions on s04_001: 1_no_results rc=1 (both untested); 1b_missing_results_dir rc=2; 2_001_passes_002_untested rc=1 (only item-01-002 named); 3_002_failed rc=1; 4_001_pass_and_fail rc=1 ('Requirement item-01-001 failed'); 5_all_pass rc=0 ('RELEASE GATE PASSED'); 6_unstamped rc=1 ('Unstamped scenario \"an unstamped behaviour\"'); 7_stamped_twice rc=1 ('Requirement item-01-001 is stamped twice'); 8_broken_gherkin rc=1 ('Unreadable spec spec/broken.feature'); 9_missing_loyly_slice_spec rc=1 ('slice 01-missing is missing spec.feature'); 10_no_stamped_scenario rc=1 ('Spec holds no requirements: nothing to verify'); 11_no_spec_at_all rc=1 ('No spec was found')."
+  },
+  {
+   "id": "04-002",
+   "name": "Verified, failed and untested come from the runs that carry each requirement's id",
+   "rule": "Each requirement's status is reconciled from the tag labels of executed Allure results",
+   "source": "docs/plan/04-release/spec.feature:43",
+   "verdict": "pass",
+   "evidence": "rdm story verify on s04_002: v1 -> item-01-001 verified (passed), item-01-002 & item-01-004 failed (failed, broken), item-01-003 & item-01-005 untested (skipped, absent). v2 (adding failing run with story/feature/epic=item-01-001 and passing run with tag='@item-01-005') -> item-01-001 remained verified, item-01-005 became verified. `rdm render traceability_matrix.md config.yml verification.yml` exited 0 rendering `## Release` (item-01-001 verified, item-01-002 failed, item-01-003 untested) and `## Trace` (item-01-004 failed, item-01-005 verified)."
+  },
+  {
+   "id": "04-003",
+   "name": "The evidence bundle holds the verification data, the rendered matrix, the report and the results",
+   "rule": "A release's evidence is retained as one bundle, generated from the record, never mixed with an earlier one",
+   "source": "docs/plan/04-release/spec.feature:61",
+   "verdict": "pass",
+   "evidence": "s04_003: bundled r1-result.json, c1-container.json, att-{top,step,nested,before,after}.txt, traceability_matrix.md, verification.yml, verification_report.pdf, manifest.yml; excluded stray-unreferenced.txt, c-unref-container.json, att-unref-cont.txt, sym-result.json, att-symlink.txt; manifest listed missing_attachments [att-missing.txt, att-symlink.txt], skipped_symlinks [att-symlink.txt, sym-result.json], unreadable [corrupt-result.json, sym-result.json]. Without typst on PATH: manifest recorded `report_error: Typst executable not found on PATH...`. Overwriting Bundle 1 (r1, att1, PDF) with Bundle 2 (r2, att2, no typst) removed r1, att1, and stale verification_report.pdf. Overlap same/inside/parent all exited 2 leaving results untouched; missing matrix template exited 2 with `dir_created: false`."
+  },
+  {
+   "id": "04-004",
+   "name": "Reusable CI automation runs RDM's gates at the exact revision the caller pins",
+   "rule": "RDM's gates can be reused in another repository's CI, pinned to one RDM revision",
+   "source": "docs/plan/04-release/spec.feature:83",
+   "verdict": "pass",
+   "evidence": "Simulated actions/gates/action.yml steps against grading-room/impl/bin/rdm: with part11_document_control + passing results -> rc=0, `ORDER=verify release-gate graph-validate evidence-bundle`, produced `verification_report.pdf` in `$RUNNER_TEMP/rdm-evidence`; dropping `[[P11:11.10e]]` -> rc=1 (`Violation urn:rdm:clause:P11:11.10e`); gates off + no results -> rc=0 (`ORDER=none`). Root action.yml image resolution: `v2.0.0-alpha` -> `2.0.0-alpha`, `v1` -> `1`, `main`/SHA -> `latest`. gates.yml installs `./.rdm[graph,report]` from pinned `rdm-ref` and runs caller tests before gates; dogfood workflow pins `rdm-ref: ${{ github.sha }}`; `rdm adopt` pins `@v2.0.0-alpha`."
+  },
+  {
+   "id": "05-001",
+   "name": "Gap analysis names each missing reference and exits non-zero when one is missing or nothing was checked",
+   "rule": "A document set has a gap for every checklist key no document references",
+   "source": "docs/plan/05-compliance/spec.feature:13",
+   "verdict": "pass",
+   "evidence": "Tested on /tmp/c5-grade-a/b2/s05: partial.md -> rc=3 (`# 1 gap:\\nX-2 Second clause`); full.md -> rc=0; stray_bracket, bare_mention, x12_vs_x1, fda_prefix -> all rc=3; fda_pointer & bom_checklist & spaced_include_full -> rc=0; err_empty_cl, err_missing_cl, err_bare_inc, err_missing_inc, err_missing_doc, err_dir_as_doc -> all rc=2; todo_placeholder -> rc=0 with stderr `Warning: ... contains placeholder: TODO: write this section`; 20000-gap output piped to 1-line reader closing stdout -> rc=0, empty stderr."
+  },
+  {
+   "id": "05-002",
+   "name": "The built-in checklists are listed by name, hold unique keys and resolve their includes",
+   "rule": "RDM ships composable checklists for the applicable standards",
+   "source": "docs/plan/05-compliance/spec.feature:37",
+   "verdict": "pass",
+   "evidence": "`rdm gap --list` exited 0 listing 18 checklists (`any_duplicates: false`, `empty_builtins: []`; `62304_2015_class_a` 61 keys subset of `62304_2015_class_b` 92 keys). `main.txt` (`include base.txt` + M-1): `[[M-1]]` -> rc=3 (`B-1` gap), `[[M-1]] [[B-1]]` -> rc=0. Cyclic includes `a.txt -> sub/b.txt -> ../a.txt, ./../a.txt` with `[[A-1]]`: `rdm gap -c a.txt doc_a1.md` exited 3 printing `| A.TXT | 2 | 1 | 1 | 50% |`."
+  },
+  {
+   "id": "05-003",
+   "name": "The coverage report gives each checklist's total, missing, covered and percent",
+   "rule": "Coverage of a document set is tabulated per checklist",
+   "source": "docs/plan/05-compliance/spec.feature:56",
+   "verdict": "pass",
+   "evidence": "`rdm gap -c iso_checklist.txt process.md` -> rc=3, printed `| ISO | 3 | 1 | 2 | 66% |`; with `-v` appended `## Missing Items\\n\\n### ISO\\n- ISO-2 Second`; full coverage with `-c -v` -> rc=0, `| ISO | 3 | 0 | 3 | 100% |` and no `Missing Items` heading; empty_cl.txt & no_such.txt with `-c` both exited 2."
+  },
+  {
+   "id": "05-004",
+   "name": "RDM's own document-control statement passes the built-in Part 11 checklist, and fails without a control",
+   "rule": "RDM keeps its own record under the 21 CFR Part 11 checklist it ships",
+   "source": "docs/plan/05-compliance/spec.feature:71",
+   "verdict": "pass",
+   "evidence": "`part11_document_control` present in `rdm gap --list`; `rdm gap part11_document_control grading-room/dhf/documents/document_control.md` -> rc=0, empty output; copy without `[[P11:11.10e]]` -> rc=3, `# 1 gap:\\nP11:11.10e Use of secure, computer-generated, time-stamped audit trails...`."
+  },
+  {
+   "id": "06-001",
+   "name": "A committed record becomes a dataset of named graphs, byte-identical while the record is unchanged",
+   "rule": "The record is projected into one named graph per source, deterministically",
+   "source": "docs/plan/06-graph/spec.feature:12",
+   "verdict": "pass",
+   "evidence": "rdm graph build --dhf repo1/dhf -o out_no_res.nq -> rc=0, 0 /graph/executions quads, 0 multi-line U+2028 leaks; rdm graph build --dhf repo1/dhf --allure-results res1 -o out1.nq / out2.nq -> byte-identical (308 sorted N-Quads), rdm:source '.../alarm.feature:7' and '.../log.feature:5' (0 double :line:line), 0 unlabelled typed nodes, ASK { rdm:Requirement rdfs:subClassOf oslc_rm:Requirement } -> true; Löyly adapter repo projected alarms/monitor facing Nurse, surface Monitor, providesRule RaiseAlarm, guarantee NeverSilenced, AlliumRule trigger, and empty_ctx BoundedContext."
+  },
+  {
+   "id": "06-002",
+   "name": "The store is replaced on each build, queried with SPARQL and served read-only",
+   "rule": "The projection is stored, queried and served read-only",
+   "source": "docs/plan/06-graph/spec.feature:32",
+   "verdict": "pass",
+   "evidence": "Rebuild after removing item-01-002 removed it from store; CLI refused INSERT/SERVICE/FROM (rc=1) and allowed PREFIX service: (rc=0); rdm graph serve --store no_such_store -> rc=2 (dir not created); live HTTP 127.0.0.1:8946/sparql OPTIONS->204 ACAO:*, POST SELECT GROUP BY/COUNT/GROUP_CONCAT->200 ACAO:*, CLEAR ALL / INSERT DATA / FROM / FROM NAMED / '# sneaky\\rSERVICE <...>' / 'SERVICE ?v' -> all HTTP 403 with store count unchanged (2 reqs) and live store rebuild immediately visible."
+  },
+  {
+   "id": "06-003",
+   "name": "A text checklist, a built-in one and an RDF one become SKOS collections of clauses",
+   "rule": "Checklists join the graph as data",
+   "source": "docs/plan/06-graph/spec.feature:53",
+   "verdict": "pass",
+   "evidence": "Live HTTP /sparql SELECT ?chk WHERE { ?chk a skos:Collection } returned custom_cl.txt (4 own members, rdm:includes urn:rdm:checklist:part11_document_control), 62304_2015_class_b (includes 62304_2015_class_a & 62304_class_b), part11_document_control (14 members), and RDF checklist urn:rdm:checklist:security (1 member); clauses carry edition '2015' (62304), broader CUSTOM:1.2.1->CUSTOM:1.2->CUSTOM:1, preserved skos:prefLabel 'IEC 81001-5-1:2021 Health software security', and 0 unlabelled typed nodes."
+  },
+  {
+   "id": "06-009",
+   "name": "A document's reference tags link it to the clauses rdm gap would match",
+   "rule": "Checklists join the graph as data",
+   "source": "docs/plan/06-graph/spec.feature:64",
+   "verdict": "pass",
+   "evidence": "SDS-001 referencing [[P11:11.10a]], [[P11:11.10e]], [[CUSTOM:1.2.a]], [[CUSTOM:20]] produced dcterms:references to CUSTOM:1, CUSTOM:1.2, P11:11.10a, P11:11.10e; SPARQL unreferenced clauses on custom_cl.txt (14 keys: CUSTOM:1.2.1, CUSTOM:2, and 12 remaining P11 clauses) matched `rdm gap -v` output identically."
+  },
+  {
+   "id": "06-004",
+   "name": "The shapes block exactly what the release gate blocks, each finding on its node",
+   "rule": "The gate rules hold over the graph as SHACL shapes",
+   "source": "docs/plan/06-graph/spec.feature:75",
+   "verdict": "pass",
+   "evidence": "All 6 table cases matched gate_rc == val_rc (0 for all_pass; 1 for failed, broken, untested, skipped_only, unaddressed_need) with exact messages 'user need is addressed by no requirement' (need/Need3), 'requirement has a failed or broken test run' (requirement/item-01-001), 'requirement is not verified by any passing test run' (requirement/item-01-002); checklist shapes flagged no_key and no_std; BOM result passed with orphan tag warning; inner failed step, unstamped scenario, duplicate ID, and corrupt JSON all blocked with rc=1."
+  },
+  {
+   "id": "06-010",
+   "name": "rdm graph validate reports each result and exits on a violation",
+   "rule": "The gate rules hold over the graph as SHACL shapes",
+   "source": "docs/plan/06-graph/spec.feature:98",
+   "verdict": "pass",
+   "evidence": "rdm graph validate exited 0 on conformant/warning-only graphs and 1 on violations; --shapes custom_shape.ttl exited 1 with 'Violation urn:dhf:gate_clean_base:document/SDS-1 custom shape requires nonexistentProp'; invalid Turtle on --shapes and --checklist both exited 2 with 'Invalid RDF: Unexpected Turtle token: THIS' and no stack trace."
+  },
+  {
+   "id": "06-005",
+   "name": "The whole record is exported as a visual graph-explorer file, omitting requested classes",
+   "rule": "The graph can be exported as a standalone file for visual graph explorers",
+   "source": "docs/plan/06-graph/spec.feature:112",
+   "verdict": "pass",
+   "evidence": "Fresh and --store exports both produced connection={'name': 'repo1', 'url': 'http://localhost:7878/sparql', 'queryEngine': 'sparql'}, 16 vertices, 21 edges, identical stable edge IDs, 0 ontology vertices, 0 rdf:type edges; --exclude TestRun dropped run/u-001 plus hanging step/u-001/s-1, attachment/u-001/s-1/att-1, parameter/u-001/p-1 (16->12 vertices) while keeping shared nodes; --exclude NonExistentClass -> rc=2 naming available classes."
+  },
+  {
+   "id": "06-006",
+   "name": "The agent server answers schema, query, trace and validate from the current record",
+   "rule": "An agent reads the record through four read-only tools",
+   "source": "docs/plan/06-graph/spec.feature:129",
+   "verdict": "pass",
+   "evidence": "stdio JSON-RPC tools/list returned ['schema', 'query', 'trace', 'validate']; trace(item-01-001) returned text, rule, context, source, needs, runs, outputs, controls_risks; trace(Logging) returned text, context, requirements with facing/provides/guarantees=[] and surface=null; validate initially flagged item-01-002 unverified, and after editing l.feature and adding r2-result.json mid-session, trace(Logging) returned 'EDITED LIVE DESCRIPTION.' and validate returned conforms=true."
+  },
+  {
+   "id": "06-007",
+   "name": "The agent server cannot change the record or reach the network",
+   "rule": "An agent reads the record through four read-only tools",
+   "source": "docs/plan/06-graph/spec.feature:144",
+   "verdict": "pass",
+   "evidence": "All 4 tools had annotations {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': False}; INSERT/DELETE/DELETE WHERE/CLEAR/DROP/LOAD/CREATE/COPY/MOVE/ADD and SERVICE/service/Service/CR-comment SERVICE all returned isError=True while SELECT (\"SERVICE <http://example.com>\" AS ?txt) succeeded; cross-join >200 rows returned truncated:true while 1-row SELECT returned {'vars':['id'],'rows':[{'id':'item-01-001'}]}; trace('item-01-001 } UNION ...'), trace('; DROP'), trace('') all returned 'not an id: ...'."
+  },
+  {
+   "id": "06-008",
+   "name": "Each risk's facts are in the risks graph, and the shapes block the risks the gate blocks",
+   "rule": "Risks are in the graph, with shapes that block what the release gate blocks",
+   "source": "docs/plan/06-graph/spec.feature:162",
+   "verdict": "pass",
+   "evidence": "graph/risks projected all fields on RISK-SAF-1 and RISK-SEC-1 (residualDecision='not evaluated' when item-01-002 was untested, becoming 'acceptable' with proposed warning once item-01-002 passed); MCP trace(item-01-001) included controls_risks:['RISK-1'] and trace(RISK-1) included controls:[item-01-001]; malformed policy blocked both risks, unnamed risk blocked on urn:dhf:repo_risk:risk/unnamed-1, non-list risks blocked on urn:dhf:repo_risk:risk/register, and bad level / missing STRIDE / unaccepted justify all matched gate_rc=1, val_rc=1."
+  },
+  {
+   "id": "06-012",
+   "name": "A risk links to the document of the policy it was evaluated against",
+   "rule": "Risks are in the graph, with shapes that block what the release gate blocks",
+   "source": "docs/plan/06-graph/spec.feature:179",
+   "verdict": "pass",
+   "evidence": "With RMP-001 declaring risk_policy, SPARQL over graph/risks showed <urn:dhf:repo_risk:risk/RISK-SAF-1> and <.../RISK-SEC-1> rdm:evaluatedAgainst <urn:dhf:repo_risk:document/RMP-001>; after removing policy.md, SELECT ?r ?pol WHERE { ?r a rdm:Risk ; rdm:evaluatedAgainst ?pol } returned 0 bindings (and validate exited 1)."
+  },
+  {
+   "id": "06-011",
+   "name": "A document's latest change is recorded with the commit that landed it on the default branch",
+   "rule": "Each controlled document carries who landed its latest change",
+   "source": "docs/plan/06-graph/spec.feature:190",
+   "verdict": "fail",
+   "evidence": "In git repo initialized on main: InitUser committed SDS-1 v1 & VVP-1 v1; on branch `feat`, Alice Branch committed SDS-1 v2 (c637e2b4) and then committed branch_extra.txt; on `main`, Carol Main committed VVP-1 v2 (5b256aac), Bob Merger ran `git merge --no-ff feat` (1080cd81), and Dave Later committed later.txt (d8c08a49). `rdm graph query` returned SDS-1 with prov:wasGeneratedBy=c637e2b4 ('Alice Branch') but NO rdm:landedIn and NO rdm:landedBy, and `rdm graph validate` emitted false warning `Warning urn:dhf:...:document/SDS-1 document's latest change has not landed on the default branch`. Control check without branch_extra.txt (where SDS-1 is M^2 tip of `feat`) produced rdm:landedIn=ae5f0fec and rdm:landedBy='Bob Merger', proving merge lookup only checks direct merge parent M^2 rather than branch ancestry."
+  },
+  {
+   "id": "06-013",
+   "name": "A run's steps and attachments are in the graph and in trace",
+   "rule": "A run carries what it recorded, and nothing the record already holds",
+   "source": "docs/plan/06-graph/spec.feature:207",
+   "verdict": "pass",
+   "evidence": "full.nq projected step/run-full-1/s-1 (order 1, label 'step_one') -> s-1/s-1 (order 1, 'step_one_a', attachment 'step_att' text/plain sa.txt) & s-1/s-2 (order 2, 'step_one_b', failed), step s-2 (order 2, 'step_two', skipped), and run attachment 'run_att' (image/png ra.png); MCP trace(item-01-001) returned runs[0].steps and nested steps[0].steps[0].attachments in exact order."
+  },
+  {
+   "id": "06-014",
+   "name": "A result is projected in full, but not what claims nothing about design controls",
+   "rule": "A run carries what it recorded, and nothing the record already holds",
+   "source": "docs/plan/06-graph/spec.feature:217",
+   "verdict": "pass",
+   "evidence": "full.nq contained run-full-1 uuid, startedAtTime/endedAtTime, statusMessage 'boom msg', statusTrace 'boom trace', parameter rate=155, rdm:exercises item-01-001, and rdm:exercisesOutput urn:dhf:repo_full:source/src/alarm.clj, while 'UNPROJECTED_SUITE', 'UNPROJECTED_HOST', 'bugs.example', 'hist-9999', and container fixture 'tmp_path_fixture' were all absent (False)."
+  },
+  {
+   "id": "06-015",
+   "name": "Contexts link to the documents that declare them, and documents to the ones they reference",
+   "rule": "Bounded contexts and documents link to each other from the record",
+   "source": "docs/plan/06-graph/spec.feature:229",
+   "verdict": "pass",
+   "evidence": "context/alarms linked rdm:declaredIn document/ARCH-001 with rdm:part 'Core'; ARCH-001 linked dcterms:references document/DC-001 from string `references: DC-001`; TM-001 (traceability_matrix.md) was not projected; validate warned 'Warning urn:dhf:repo_full:context/logging bounded context is declared by no document'; id-only `contexts: [alarms]` succeeded and `references: [DC-001, NOPE-999]` failed with rc=1 ('document references a document the record does not hold: ...NOPE-999')."
+  },
+  {
+   "id": "06-016",
+   "name": "Each run links to the commit it tested, and a run of another commit than the product's is stale",
+   "rule": "Evidence is tied to the version of the product it tested",
+   "source": "docs/plan/06-graph/spec.feature:244",
+   "verdict": "pass",
+   "evidence": "repo16 projected r-clean with rdm:testedAt HEAD (no uncommittedChanges), r-dirty with rdm:testedAt HEAD + rdm:uncommittedChanges true, and validate warned on r-none ('test run is tied to no commit') and r-old ('test run tested another commit than the product\\'s'); on separate spec repo (404a89eb) vs record repo (eef63963), record carried atCommit=eef63963 and productCommit=404a89eb, validating without stale warning at 404a89eb and warning stale at eef63963."
+  },
+  {
+   "id": "07-001",
+   "name": "rdm render fills a Markdown template from data files, each under its file name",
+   "rule": "A document is a Markdown template rendered against the data files supplied, never against a value they lack",
+   "source": "docs/plan/07-publishing/spec.feature:15",
+   "verdict": "pass",
+   "evidence": "rdm render doc.md config.yml empty.yml device.yml other.yml -> rc=0, '# Acme Monitor\\nVersion 1.2, by Acme Inc.\\n'; omitting other.yml -> rc=2 'Undefined variable or attribute: other.maker (in doc.md)'; missing nope.md -> rc=2 'Template not found: nope.md'; duplicate device.yml stems -> rc=2."
+  },
+  {
+   "id": "07-002",
+   "name": "Traceability template helpers invert dependencies, join tables, shift headings, include globs, and lay out scenarios",
+   "rule": "Templates have the filters a traceability table needs",
+   "source": "docs/plan/07-publishing/spec.feature:30",
+   "verdict": "pass",
+   "evidence": "1/2/3-arg invert_dependencies all resolved B->['A']; ['r2','r1']|join_to -> '2;1;' and ['r9']|join_to -> rc=2 'join_to: id not found: r9 (in bad_join.md)'; '# Title'|md_indent(1) -> '## Title'; 'spec/*/spec.feature'|glob yielded spec/a then spec/b verbatim; 'arch.md'|include|md_indent(1) stripped frontmatter and rendered '## Architecture'; gherkin card output rendered rule-line 'Within 2 s', '[REQ-12]{.req-id} **Fast alarm** [✓ verified · 2 runs]{.status}', '[rule Raise (success)]{.tag} [need Alarm]{.tag}', '\\$140' and '\\<value>', Examples table, and 0 comments."
+  },
+  {
+   "id": "07-003",
+   "name": "Sections are numbered, a second render gets the first's words, and auditor-only notes are removed",
+   "rule": "Rendered Markdown is post-processed: numbered, given its own words, and stripped of auditor-only notes",
+   "source": "docs/plan/07-publishing/spec.feature:53",
+   "verdict": "pass",
+   "evidence": "'## hello' -> '## 1.1 hello'; 'Spec [[1234:9.8.7.6]].' -> 'Spec.'; 'apple banana' with VocabularyExtension -> '[apple][banana]'; combined run preserved '#hashtag', '#', inline '`# not heading [[1, 2]]`', python/tilde/blockquote/list fenced code comments & '[[...]]', stripped 2-line and nested notes, and kept 'Stray [[ here'."
+  },
+  {
+   "id": "07-004",
+   "name": "The lines between RDOC and ENDRDOC are a snippet under its key",
+   "rule": "Code snippets are extracted from source files for inclusion in documents",
+   "source": "docs/plan/07-publishing/spec.feature:72",
+   "verdict": "pass",
+   "evidence": "RDOC greeting..ENDRDOC (and '# RDOC greeting'..'# ENDRDOC') -> greeting: 'hello\\nworld'; plain.py -> '{}'; 'PRDOC_LIMIT = 3' ignored while RDOC limit -> 'LIMIT = PRDOC_LIMIT'; duplicate key across dup1.py & dup2.py -> rc=2 \"Duplicate snippet key 'key' in dup1.py:1 and dup2.py:1\"."
+  },
+  {
+   "id": "07-005",
+   "name": "IFU-001 lists the manual's pages in the reading order of instructions for use, behind a cover",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:86",
+   "verdict": "pass",
+   "evidence": "IFU-001 pages == mkdocs.yml Docs nav (26/26 exact order); chapter H1s match ['RDM documentation', 'What RDM is for', 'How it works', 'Limits and risks', 'Install', 'Quick start', 'Guides', 'Troubleshooting', 'Reference', 'Changelog'] with all non-chapter pages under docs/about/, docs/use/, docs/reference/; version.fill('{{ rdm.release }} @{{ rdm.ref }}') -> 'v9.1.0 @v9.1.0' (RDM_DOCS_VERSION=v9.1.0) and 'development version @main' (dev); 0 hardcoded @vX.Y pins across all 26 pages."
+  },
+  {
+   "id": "07-006",
+   "name": "The manual is published once per release tag and once for the development version",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:101",
+   "verdict": "pass",
+   "evidence": "docs.yml on.push has branches:[main] and tags:['v*'], deploy job runs `mike deploy --push dev` on main and `mike deploy --push --update-aliases \"$RDM_DOCS_VERSION\" latest` + `mike set-default --push latest` on release tags; mkdocs.yml declares `extra.version: {provider: mike, default: latest}`."
+  },
+  {
+   "id": "07-007",
+   "name": "The manual's \"Limits and risks\" chapter discloses every risk of the register by its id",
+   "rule": "RDM's user manual is one controlled document, published per release, that discloses every risk",
+   "source": "docs/plan/07-publishing/spec.feature:111",
+   "verdict": "pass",
+   "evidence": "tool_validation.md risk IDs ['RISK-TOOL-002', 'RISK-TOOL-004', 'RISK-TOOL-005', 'RISK-TOOL-006', 'RISK-TOOL-007', 'RISK-TOOL-008', 'RISK-TOOL-009', 'RISK-TOOL-010'] match safety.md's risk table 8/8 identically with 0 extra RISK-* IDs and 0 empty user-action cells."
+  },
+  {
+   "id": "07-008",
+   "name": "The DMR index has one entry per controlled document, from its frontmatter",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:121",
+   "verdict": "pass",
+   "evidence": "Both `rdm story dmr documents -o dmr1.yml` and `rdm story dmr --dhf dhf -o dmr_dhf.yml` exited 0, printed 'Skipped uncontrolled document (missing frontmatter id): notes.md', and wrote byte-identical `# GENERATED by rdm story dmr — do not edit by hand` YAML listing PLAN-1 then SOP-1; blank-id `bad_docs/a.md` exited 1 printing 'No controlled documents indexed in bad_docs; skipped: a.md' and wrote no output file."
+  },
+  {
+   "id": "07-009",
+   "name": "The verification report shows a reviewer who did not run the tests what was verified",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:135",
+   "verdict": "pass",
+   "evidence": "pdftotext on report_07_009.pdf confirmed section order 1..5, verbatim Typst-escaped failure message (`AssertionError: expected #let x = 1; $a_1 < b^2$ *boom* @ref [idx] \\slash`) AND stack trace (`TRACE_VERBATIM_MARKER_987`), all 7 capture attachment names (`stdout`, `stderr`, `log`, `Captured stdout call`, `requirement.feature`, `captured output`, `requirement copy`) shown by SHA-256 only with 0 inline canary leaks, runner internals/links omitted, symlinks marked missing & `unhashed (symbolic link)`, Results SHA-256 `e53d325f...` matching bundle manifest & sha256sum over copied results, clean run reporting `RELEASE-GRADE EVIDENCE`, and PATH without /opt/homebrew/bin exiting 2 cleanly (`pdf_exists=False`) on evidence-report while leaving `report_error` in evidence-bundle manifest.yml."
+  },
+  {
+   "id": "07-010",
+   "name": "When the spec lives in a separate repository, the verification report names both commits and evaluates runs against the product commit",
+   "rule": "The device-master-record index and the verification report are generated from the record",
+   "source": "docs/plan/07-publishing/spec.feature:158",
+   "verdict": "pass",
+   "evidence": "With spec repo at 404a89eb and record repos at eef63963 (string `spec:`) and b68bb22a (map `spec:`), pdftotext confirmed headers naming `Record commit eef63963...` / `b68bb22a...` alongside `Product commit (spec repo) 404a89eb...` and `RELEASE-GRADE EVIDENCE` when runs carried 404a89eb, vs `NOT RELEASE-GRADE EVIDENCE • 1 test run(s) tested a commit other than product commit 404a89eb...` when runs carried eef63963."
+  }
+ ]
+}

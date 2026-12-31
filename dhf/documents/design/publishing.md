@@ -114,8 +114,8 @@ The relationships that matter, in the direction of the arrow:
 
 Assumptions and open questions:
 
-- A snippet key repeated across two files is not an error: the later file's
-  snippet silently replaces the earlier one.
+- A snippet key repeated across two files is refused with exit status 2,
+  naming both files (`@item-07-004`).
 - The DMR index reads only the documents directly in the given directory,
   not those in its subdirectories (such as the design documents).
 
